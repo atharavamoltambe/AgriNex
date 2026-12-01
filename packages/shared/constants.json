@@ -1,0 +1,12 @@
+{
+  "languages": [
+    { "code": "en", "label": "English", "nativeLabel": "English" },
+    { "code": "hi", "label": "Hindi", "nativeLabel": "हिन्दी" },
+    { "code": "mr", "label": "Marathi", "nativeLabel": "मराठी" }
+  ],
+  "areaUnits": ["acre", "hectare", "bigha", "guntha"],
+  "waterSources": ["Borewell", "Open Well", "Canal", "Farm Pond", "Rain-fed"],
+  "irrigationMethods": ["Drip", "Sprinkler", "Flood", "Furrow", "Rain-fed"],
+  "soilTypes": ["Black", "Alluvial", "Red", "Loamy", "Clayey", "Sandy"],
+  "expenseCategories": ["seed", "fertilizer", "pesticide", "labour", "fuel", "other"]
+}

@@ -1,49 +1,71 @@
-# BeejBazaar — Module: Auth + Role System (Foundation)
+# Beej2Bazaar
 
-This is the foundation module of the BeejBazaar platform: phone-OTP
-authentication, JWT sessions, and role-based access control for all 7 user
-roles (Farmer, Admin, Agronomist, Equipment Vendor, Labour Contractor,
-Buyer, Government Officer).
+A farmer-first agricultural platform with a **FastAPI + Supabase** backend, a **Flutter mobile app (`mobile/`)**, and a **React web app (`frontend/`)**.
 
-Every later module (Farm Profile, Crop Planning, Crop Health AI, etc.)
-builds on top of this: `require_roles(...)` on the backend and
-`ProtectedRoute` on the frontend are the plumbing every future route will use.
+## Repository Structure
 
-## What's real vs. mocked right now
+```text
+Beej2Bazaar-1/
+  backend/            FastAPI + Supabase API, migrations, and pytest suite
+  frontend/           Existing React + TypeScript web frontend
+  mobile/             Flutter (Dart) offline-first mobile app (EN / HI / MR)
+  packages/
+    api-client/       OpenAPI schema export (openapi.json) & TS client generator
+    shared/           Shared constants across clients
+  docs/               Architecture documentation
+  .github/workflows/  CI pipeline (backend pytest/ruff, frontend build, Flutter test)
+```
 
-| Piece | Status |
-|---|---|
-| JWT issuing/verification, RBAC, rate limiting | Real, production logic |
-| Phone OTP | **Mocked** — OTP is always `123456`. Swap in Firebase project ID + service account JSON in `.env` to go live. No code changes needed. |
-| Database | **In-memory mock** — data resets on restart. Set `MONGO_URI` in `.env` to switch to real MongoDB Atlas. No code changes needed. |
+## 1. Setup the Database (Supabase)
 
-This is intentional: the interfaces (`OTPService`, `UserRepository`) are
-already production-shaped. Going live is a config change, not a rewrite.
+Create a Supabase project and run the SQL scripts in `backend/migrations/` in numeric order (`001` through `006`) inside the Supabase SQL Editor. This provisions all tables, seed crops/schemes, private storage buckets (`soil-reports`, `disease-images`), and Row Level Security policies.
 
-## Run the backend
+## 2. Run the Backend (`backend/`)
 
 ```bash
 cd backend
-pip install -r requirements.txt
-cp .env.example .env
+python -m venv .venv
+.\.venv\Scripts\activate      # Windows PowerShell
+pip install -r requirements-dev.txt
+copy .env.example .env        # Fill in SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
 uvicorn app.main:app --reload --port 8000
 ```
-Swagger docs: http://localhost:8000/docs
 
-## Run the frontend
+- Swagger UI: `http://localhost:8000/docs`
+- OpenAPI spec: `http://localhost:8000/openapi.json`
+- Run tests: `pytest -v`
+
+> Note: `GEMINI_API_KEY` is optional. The backend boots cleanly without it and uses local deterministic explanations for recommendations and irrigation.
+
+## 3. Run the Flutter Mobile App (`mobile/`)
+
+Requires Flutter SDK (`>= 3.4`):
+
+```bash
+cd mobile
+copy .env.example .env.dev
+flutter pub get
+flutter gen-l10n
+flutter run --dart-define-from-file=.env.dev
+```
+
+Run tests & static analysis:
+```bash
+flutter analyze
+flutter test
+```
+
+## 4. Run the Web Frontend (`frontend/`)
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env
+copy .env.example .env
 npm run dev
 ```
-App: http://localhost:5173 — login with any phone number, OTP `123456`.
 
-## Next modules (in order, since each depends on the last)
+## 5. Regenerate OpenAPI Contract
 
-1. **Farm Profile** (Module 1) — needs auth done ✅, adds `farms` collection
-2. **Crop Planning** (Module 2) — needs Farm Profile
-3. **Crop Health AI** (Module 4) — needs Farm Profile + Cloudinary + Gemini
-4. Remaining modules per the original spec, in dependency order
-5. 
+```bash
+python packages/api-client/export_openapi.py
+```

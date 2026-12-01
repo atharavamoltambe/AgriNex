@@ -1,12 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from datetime import datetime
-from typing import List
+from typing import List, Optional
+from pydantic import BaseModel, Field
 from app.dependencies.auth import get_current_user
 from app.irrigation.irrigation_service import IrrigationService
 from app.irrigation.reminder_store import ReminderStore
 from app.irrigation.water_source_store import WaterSourceStore
 from app.irrigation.models import WaterSource, WaterSavingsResponse, WaterSavingsRecord
 from app.repositories.onboarding_repository import OnboardingRepository
+from app.services.irrigation_intelligence import IrrigationIntelligenceService
 
 router = APIRouter(
     prefix="/irrigation",
@@ -190,4 +192,32 @@ def get_water_savings(current_user = Depends(get_current_user)):
         total_savings_liters=round(total_savings_liters, 1),
         total_runs_optimized=total_runs_optimized
     )
+
+
+class IrrigationLogCreate(BaseModel):
+    farm_id: Optional[str] = None
+    irrigated_date: Optional[str] = None
+    quantity_mm: float = Field(default=20.0, gt=0)
+    quantity_liters: float = Field(default=0.0, ge=0)
+    duration_minutes: int = Field(default=60, gt=0)
+    method: str = "Drip"
+    source: str = "Borewell"
+    notes: Optional[str] = None
+
+
+@router.get("/intelligence")
+def get_irrigation_intelligence(
+    farm_id: Optional[str] = Query(default=None),
+    current_user=Depends(get_current_user),
+):
+    return IrrigationIntelligenceService.compute_intelligence(current_user.id, farm_id=farm_id)
+
+
+@router.post("/log", status_code=status.HTTP_201_CREATED)
+def log_irrigation(
+    data: IrrigationLogCreate,
+    current_user=Depends(get_current_user),
+):
+    return IrrigationIntelligenceService.log_irrigation(current_user.id, data.model_dump())
+
 

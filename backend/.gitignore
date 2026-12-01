@@ -11,6 +11,7 @@ venv/
 # Environment Variables
 .env
 .env.*
+!.env.example
 
 # VS Code
 .vscode/
@@ -47,4 +48,4 @@ supabase_schema.sql
 
 # Test Suites (excluding from git)
 tests/test_irrigation.py
-tests/test_community.py
+tests/test_community.py

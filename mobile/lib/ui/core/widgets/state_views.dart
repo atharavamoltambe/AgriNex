@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+
+import '../../../data/repositories/offline_sync_repository.dart';
+import '../theme/app_theme.dart';
+
+class OfflineStatusBanner extends StatelessWidget {
+  const OfflineStatusBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final sync = context.watch<OfflineSyncRepository>();
+
+    if (sync.isOnline && sync.pendingCount == 0) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      width: double.infinity,
+      color: sync.isOnline ? const Color(0xFFFEF3C7) : const Color(0xFFFEE2E2),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      child: Row(
+        children: [
+          Icon(
+            sync.isOnline ? Icons.cloud_upload_outlined : Icons.cloud_off,
+            size: 18,
+            color: sync.isOnline ? AppTheme.warmAmber : AppTheme.alertRed,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              sync.isOnline ? l10n.waitingToSync(sync.pendingCount) : l10n.offlineBanner,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: sync.isOnline ? AppTheme.warmAmber : AppTheme.alertRed,
+              ),
+            ),
+          ),
+          if (sync.pendingCount > 0)
+            TextButton(
+              onPressed: sync.isSyncing ? null : () => sync.syncPending(),
+              child: Text(l10n.syncNow),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class AsyncStateView extends StatelessWidget {
+  const AsyncStateView({
+    super.key,
+    required this.isLoading,
+    required this.error,
+    required this.onRetry,
+    required this.child,
+    this.isEmpty = false,
+    this.emptyMessage,
+  });
+
+  final bool isLoading;
+  final String? error;
+  final VoidCallback onRetry;
+  final Widget child;
+  final bool isEmpty;
+  final String? emptyMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    if (isLoading) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 12),
+              Text(l10n.loading),
+            ],
+          ),
+        ),
+      );
+    }
+    if (error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 42, color: AppTheme.alertRed),
+              const SizedBox(height: 8),
+              Text(error!, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.retry),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(emptyMessage ?? l10n.noData, textAlign: TextAlign.center),
+        ),
+      );
+    }
+    return child;
+  }
+}

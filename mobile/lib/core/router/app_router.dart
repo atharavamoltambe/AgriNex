@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../data/repositories/auth_controller.dart';
+import '../../ui/features/auth/login_screen.dart';
+import '../../ui/features/crops/crops_hub_screen.dart';
+import '../../ui/features/farm/farm_profile_screen.dart';
+import '../../ui/features/finance/finance_screen.dart';
+import '../../ui/features/irrigation/irrigation_screen.dart';
+import '../../ui/features/more/more_screen.dart';
+import '../../ui/features/today/today_screen.dart';
+import '../../ui/features/weather/weather_alerts_screen.dart';
+
+GoRouter buildAppRouter(AuthController auth) {
+  return GoRouter(
+    initialLocation: '/today',
+    refreshListenable: auth,
+    redirect: (context, state) {
+      if (auth.isLoading) return null;
+      final loggedIn = auth.user != null;
+      final loggingIn = state.matchedLocation == '/login';
+      if (!loggedIn && !loggingIn) return '/login';
+      if (loggedIn && loggingIn) return '/today';
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return _FarmerShellScaffold(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/today', builder: (context, state) => const TodayScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/farm', builder: (context, state) => const FarmProfileScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/crops',
+              builder: (context, state) {
+                final tab = state.uri.queryParameters['tab'] == 'health' ? 2 : 0;
+                return CropsHubScreen(initialTab: tab);
+              },
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/money', builder: (context, state) => const FinanceScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
+          ]),
+        ],
+      ),
+      GoRoute(
+        path: '/irrigation',
+        builder: (context, state) => const IrrigationScreen(),
+      ),
+      GoRoute(
+        path: '/weather',
+        builder: (context, state) => const WeatherAlertsScreen(),
+      ),
+    ],
+  );
+}
+
+class _FarmerShellScaffold extends StatelessWidget {
+  const _FarmerShellScaffold({required this.navigationShell});
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      body: navigationShell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (idx) => navigationShell.goBranch(idx, initialLocation: idx == navigationShell.currentIndex),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.today), label: l10n.tabToday),
+          NavigationDestination(icon: const Icon(Icons.agriculture), label: l10n.tabMyFarm),
+          NavigationDestination(icon: const Icon(Icons.eco), label: l10n.tabCrops),
+          NavigationDestination(icon: const Icon(Icons.account_balance_wallet), label: l10n.tabMoney),
+          NavigationDestination(icon: const Icon(Icons.menu), label: l10n.tabMore),
+        ],
+      ),
+    );
+  }
+}

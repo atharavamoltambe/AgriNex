@@ -72,12 +72,13 @@ class DiseaseAlertRepository:
         )
 
     @staticmethod
-    def mark_as_read(notification_id: str):
+    def mark_as_read(notification_id: str, user_id: str):
 
         return (
             admin_supabase.table(DiseaseAlertRepository.NOTIFICATION_TABLE)
             .update({"is_read": True})
             .eq("id", notification_id)
+            .eq("user_id", user_id)
             .execute()
             .data
         )

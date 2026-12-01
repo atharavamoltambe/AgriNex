@@ -197,3 +197,4 @@ def test_notification_router_endpoints(tmp_path):
         # 7. Try marking invalid notification as read
         res_read_invalid = client.post("/api/notifications/invalid-id/read")
         assert res_read_invalid.status_code == 404
+    app.dependency_overrides.clear()

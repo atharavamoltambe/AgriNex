@@ -1,6 +1,6 @@
 import httpx
 import logging
-from typing import List
+from typing import Any, List
 
 from app.core.config import settings
 from app.recommendation.models import ScoredCrop, RecommendationContext
