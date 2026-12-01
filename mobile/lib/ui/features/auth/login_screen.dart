@@ -85,13 +85,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppTheme.primaryGreen.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(14),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset(
+                          'assets/images/app_logo.png',
+                          width: 44,
+                          height: 44,
+                          fit: BoxFit.cover,
                         ),
-                        child: const Icon(Icons.eco, color: AppTheme.primaryGreen, size: 28),
                       ),
                       const SizedBox(width: 10),
                       Text(l10n.appTitle, style: Theme.of(context).textTheme.headlineSmall),

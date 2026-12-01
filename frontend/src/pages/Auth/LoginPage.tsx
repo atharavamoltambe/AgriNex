@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Sprout, Mail, Lock, Loader2 } from 'lucide-react';
+import { Mail, Lock, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const LoginPage: React.FC = () => {
@@ -48,9 +48,11 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-md">
         {/* Brand Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="h-16 w-16 bg-[#2E7D32]/10 rounded-3xl flex items-center justify-center text-[#2E7D32] mb-3 shadow-sm">
-            <Sprout size={36} className="animate-pulse" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="Beej2Bazaar logo"
+            className="h-16 w-16 rounded-2xl mb-3 shadow-sm object-contain"
+          />
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">BeejBazaar</h1>
           <p className="text-xs text-slate-500 font-bold mt-1 uppercase tracking-wider">
             Farmer Suitability & Decisions
