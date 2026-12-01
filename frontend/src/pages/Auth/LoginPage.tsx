@@ -44,27 +44,27 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F9F2] via-white to-[#EAF2E7] px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0F372B] via-[#0F5C45] to-[#0F372B] px-4 py-12">
       <div className="w-full max-w-md">
         {/* Brand Logo */}
         <div className="flex flex-col items-center mb-8">
           <img
             src="/logo.png"
             alt="Beej2Bazaar logo"
-            className="h-16 w-16 rounded-2xl mb-3 shadow-sm object-contain"
+            className="h-16 w-16 rounded-2xl mb-3 shadow-md object-contain"
           />
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">BeejBazaar</h1>
-          <p className="text-xs text-slate-500 font-bold mt-1 uppercase tracking-wider">
+          <h1 className="text-3xl font-black text-white tracking-tight">Beej2Bazaar</h1>
+          <p className="text-xs text-[#EFE7DA] font-bold mt-1 uppercase tracking-wider">
             Farmer Suitability & Decisions
           </p>
         </div>
 
         {/* Card Frame */}
-        <div className="bg-white/85 backdrop-blur-md rounded-3xl p-8 border border-white shadow-elevation">
-          <h2 className="text-xl font-black text-slate-800 mb-2">
+        <div className="bg-[#EFE7DA] rounded-3xl p-8 border border-white/40 shadow-elevation">
+          <h2 className="text-xl font-black text-[#0F372B] mb-2">
             {isSignUp ? 'Create Account' : 'Sign In'}
           </h2>
-          <p className="text-xs font-semibold text-slate-500 mb-6 leading-relaxed">
+          <p className="text-xs font-semibold text-[#5A3E2B] mb-6 leading-relaxed">
             {isSignUp 
               ? 'Enter your details below to register a new farmer account.' 
               : 'Sign in to access your dashboard, recommendations, and irrigation setup.'
@@ -114,7 +114,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {error && (
-              <div className="text-xs font-bold text-red-500 bg-red-50/50 border border-red-100/50 p-3.5 rounded-xl">
+              <div className="text-xs font-bold text-[#E8302B] bg-[#E8302B]/10 border border-[#E8302B]/25 p-3.5 rounded-xl">
                 {error}
               </div>
             )}
@@ -122,7 +122,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 bg-[#2E7D32] hover:bg-[#256428] text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-3.5 px-4 bg-[#F28C28] hover:bg-[#D5851F] text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <Loader2 size={16} className="animate-spin" />
@@ -139,7 +139,7 @@ export const LoginPage: React.FC = () => {
                 setIsSignUp(!isSignUp);
                 setError('');
               }}
-              className="text-xs font-bold text-[#2E7D32] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#0F5C45] hover:underline cursor-pointer"
             >
               {isSignUp ? 'Already have an account? Sign In' : 'New to BeejBazaar? Create Account'}
             </button>

@@ -87,17 +87,17 @@ class _IrrigationScreenState extends State<IrrigationScreen> {
                 children: [
                   if (_data?['monsoon_transition_mode'] == true)
                     Card(
-                      color: const Color(0xFFE0F2FE),
+                      color: AppTheme.bone,
                       child: ListTile(
-                        leading: const Icon(Icons.thunderstorm, color: AppTheme.skyBlue),
+                        leading: const Icon(Icons.thunderstorm, color: AppTheme.emerald),
                         title: Text((_data?['monsoon_banner'] ?? l10n.monsoonBanner).toString()),
                       ),
                     ),
                   if (_data?['waterlogging_warning'] == true)
                     Card(
-                      color: const Color(0xFFFEE2E2),
+                      color: AppTheme.vermilion.withValues(alpha: 0.12),
                       child: ListTile(
-                        leading: const Icon(Icons.warning_amber, color: AppTheme.alertRed),
+                        leading: const Icon(Icons.warning_amber, color: AppTheme.vermilion),
                         title: Text((_data?['waterlogging_message'] ?? 'Waterlogging risk').toString()),
                       ),
                     ),

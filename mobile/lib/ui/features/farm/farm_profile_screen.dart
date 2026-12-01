@@ -313,15 +313,31 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
                       )),
                   if (_soil != null)
                     Card(
-                      color: AppTheme.primaryGreen.withValues(alpha: 0.06),
+                      color: AppTheme.bone,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Soil Profile (${_soil!['soil_type']})', style: Theme.of(context).textTheme.titleMedium),
+                            Row(
+                              children: [
+                                const Icon(Icons.terrain, color: AppTheme.walnutBrown),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Soil Profile (${_soil!['soil_type']})',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.walnutBrown,
+                                  ),
+                                ),
+                              ],
+                            ),
                             const SizedBox(height: 8),
-                            Text('pH: ${_soil!['ph'] ?? '--'} | N: ${_soil!['n'] ?? '--'} | P: ${_soil!['p'] ?? '--'} | K: ${_soil!['k'] ?? '--'} | OC: ${_soil!['oc'] ?? '--'}%'),
+                            Text(
+                              'pH: ${_soil!['ph'] ?? '--'} | N: ${_soil!['n'] ?? '--'} | P: ${_soil!['p'] ?? '--'} | K: ${_soil!['k'] ?? '--'} | OC: ${_soil!['oc'] ?? '--'}%',
+                              style: const TextStyle(color: AppTheme.bottleGreen, fontWeight: FontWeight.w600),
+                            ),
                           ],
                         ),
                       ),

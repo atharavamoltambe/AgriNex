@@ -180,15 +180,15 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                     Text('Varieties: ${(p['seed_varieties'] as List<dynamic>).join(', ')}'),
                     const SizedBox(height: 6),
                     Text('Investment: Rs. ${inv['total_inr']} (Rs. ${inv['per_acre_inr']}/acre)'),
-                    Text(
+                      Text(
                       'Profit Range: Rs. ${profit['low']} to Rs. ${profit['high']} (Likely: Rs. ${profit['likely']})',
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.primaryGreen),
+                      style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.emerald),
                     ),
                     const SizedBox(height: 4),
                     Text('Why: ${(risk['reasons'] as List<dynamic>).join(' ')}', style: const TextStyle(fontSize: 13)),
                     if (schemes.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text('Eligible Schemes: ${schemes.map((s) => s['name']).join(', ')}', style: const TextStyle(fontSize: 12, color: AppTheme.skyBlue)),
+                      Text('Eligible Schemes: ${schemes.map((s) => s['name']).join(', ')}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.amberGlow)),
                     ],
                     const SizedBox(height: 8),
                     OutlinedButton(
@@ -268,17 +268,17 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          color: AppTheme.primaryGreen.withValues(alpha: 0.08),
+          color: AppTheme.bone,
           child: const Padding(
             padding: EdgeInsets.all(14),
             child: Row(
               children: [
-                Icon(Icons.center_focus_strong, color: AppTheme.primaryGreen),
+                Icon(Icons.center_focus_strong, color: AppTheme.emerald),
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Camera guidance: Fill the frame with the affected leaf in bright daylight. You can attach up to 3 photos.',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.bottleGreen),
                   ),
                 ),
               ],
@@ -355,10 +355,10 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
                       margin: const EdgeInsets.symmetric(vertical: 8),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFEE2E2),
+                        color: AppTheme.vermilion.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text(l10n.consultExpertBadge, style: const TextStyle(color: AppTheme.alertRed, fontWeight: FontWeight.w700)),
+                      child: Text(l10n.consultExpertBadge, style: const TextStyle(color: AppTheme.vermilion, fontWeight: FontWeight.w800)),
                     ),
                   if (_scanResult!['deficiency'] != null) Text('Possible Deficiency: ${_scanResult!['deficiency']}'),
                   Text('Estimated Treatment Cost: Rs. ${_scanResult!['estimated_cost_inr'] ?? 0}'),

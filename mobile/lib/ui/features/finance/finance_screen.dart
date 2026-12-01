@@ -241,25 +241,30 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Card(
+                    color: AppTheme.bottleGreen,
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Profit & Loss Summary', style: Theme.of(context).textTheme.titleLarge),
+                          const Text(
+                            'Profit & Loss Summary',
+                            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppTheme.pureWhite),
+                          ),
                           const SizedBox(height: 8),
-                          Text('Total Cost: Rs. $displayCost'),
-                          Text('Total Income: Rs. $displayIncome'),
+                          Text('Total Cost: Rs. $displayCost', style: const TextStyle(color: AppTheme.bone)),
+                          Text('Total Income: Rs. $displayIncome', style: const TextStyle(color: AppTheme.bone)),
+                          const SizedBox(height: 4),
                           Text(
                             'Net Profit: Rs. $displayProfit',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: (displayProfit as num) >= 0 ? AppTheme.primaryGreen : AppTheme.alertRed,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: (displayProfit as num) >= 0 ? AppTheme.tangerine : AppTheme.vermilion,
                             ),
                           ),
                           if (_summary?['cost_per_acre'] != null)
-                            Text('Cost per Acre: Rs. ${_summary!['cost_per_acre']}'),
+                            Text('Cost per Acre: Rs. ${_summary!['cost_per_acre']}', style: const TextStyle(color: AppTheme.bone)),
                         ],
                       ),
                     ),

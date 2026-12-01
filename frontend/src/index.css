@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #2E7D32;
-  --color-secondary: #4CAF50;
-  --color-accent: #F9A826;
-  --color-danger: #D32F2F;
-  --color-bg-primary: #F7FAF4;
-  
+  --color-primary: #0F5C45;
+  --color-secondary: #87A96B;
+  --color-accent: #F28C28;
+  --color-danger: #E8302B;
+  --color-bg-primary: #F7F2EA;
+  --color-bottle-green: #0F372B;
+  --color-bone: #EFE7DA;
+  --color-walnut: #5A3E2B;
+  --color-amber-glow: #D5851F;
+
   --radius-card: 24px;
-  
-  --shadow-subtle: 0 4px 20px rgba(46, 125, 50, 0.05);
-  --shadow-elevation: 0 10px 30px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.01);
+
+  --shadow-subtle: 0 4px 20px rgba(15, 55, 43, 0.08);
+  --shadow-elevation: 0 10px 30px rgba(15, 55, 43, 0.06), 0 1px 3px rgba(90, 62, 43, 0.04);
 }
 
 @layer base {
   body {
-    background-color: #F7FAF4;
-    @apply text-slate-800 antialiased selection:bg-green-100 font-sans;
+    background-color: #F7F2EA;
+    color: #0F372B;
+    @apply antialiased selection:bg-[#EFE7DA] font-sans;
   }
 }
 
@@ -29,10 +34,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply rounded-full bg-slate-200;
+  background-color: #D7CBB8;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-300;
+  background-color: #87A96B;
 }
 
 /* safe area padding helper */

@@ -61,9 +61,9 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Color _severityColor(String severity) => switch (severity) {
-        'critical' || 'high' => AppTheme.alertRed,
-        'medium' => AppTheme.warmAmber,
-        _ => AppTheme.primaryGreen,
+        'critical' || 'high' => AppTheme.vermilion,
+        'medium' => AppTheme.amberGlow,
+        _ => AppTheme.emerald,
       };
 
   @override
@@ -108,16 +108,17 @@ class _TodayScreenState extends State<TodayScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     _buildWeatherAndIrrigationRow(l10n),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     _buildQuickActions(l10n),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(l10n.urgentActionsTitle, style: Theme.of(context).textTheme.titleLarge),
                         TextButton(
+                          style: TextButton.styleFrom(foregroundColor: AppTheme.tangerine),
                           onPressed: () => context.push('/weather'),
-                          child: Text(l10n.seeAll),
+                          child: Text(l10n.seeAll, style: const TextStyle(fontWeight: FontWeight.w800)),
                         ),
                       ],
                     ),
@@ -142,65 +143,89 @@ class _TodayScreenState extends State<TodayScreen> {
       children: [
         if (monsoon)
           Card(
-            color: const Color(0xFFE0F2FE),
+            color: AppTheme.bone,
             child: ListTile(
-              leading: const Icon(Icons.thunderstorm, color: AppTheme.skyBlue),
-              title: Text(l10n.monsoonBanner, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              leading: const Icon(Icons.thunderstorm, color: AppTheme.emerald),
+              title: Text(
+                l10n.monsoonBanner,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.bottleGreen),
+              ),
             ),
           ),
         Row(
           children: [
             Expanded(
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.wb_sunny_outlined, color: AppTheme.warmAmber, size: 20),
-                          const SizedBox(width: 6),
-                          Expanded(child: Text(l10n.weatherSummary, style: const TextStyle(fontWeight: FontWeight.w700))),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        wx != null ? '${wx['temp_min']}° - ${wx['temp_max']}°C' : '--',
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-                      ),
-                      Text(wx != null ? 'Rain: ${wx['precipitation']} mm' : ''),
-                    ],
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppTheme.bottleGreen, AppTheme.emerald],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.wb_sunny_outlined, color: AppTheme.tangerine, size: 20),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            l10n.weatherSummary,
+                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.bone),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      wx != null ? '${wx['temp_min']}° - ${wx['temp_max']}°C' : '--',
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppTheme.pureWhite),
+                    ),
+                    Text(
+                      wx != null ? 'Rain: ${wx['precipitation']} mm' : '',
+                      style: const TextStyle(color: AppTheme.bone, fontSize: 13),
+                    ),
+                  ],
                 ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Card(
+                margin: EdgeInsets.zero,
+                color: AppTheme.bone,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                   onTap: () => context.push('/irrigation'),
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.water_drop, color: AppTheme.skyBlue, size: 20),
+                            const Icon(Icons.water_drop, color: AppTheme.emerald, size: 20),
                             const SizedBox(width: 6),
-                            Expanded(child: Text(l10n.waterStress, style: const TextStyle(fontWeight: FontWeight.w700))),
+                            Expanded(
+                              child: Text(
+                                l10n.waterStress,
+                                style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.walnutBrown),
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         Text(
                           irr != null ? '${irr['stress_level']} (${irr['water_stress_score']}%)' : '--',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppTheme.bottleGreen),
                         ),
                         Text(
                           nextIrr?['date'] != null ? '${l10n.nextIrrigation}: ${nextIrr!['date']}' : 'No rush today',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(fontSize: 12, color: AppTheme.walnutBrown),
                         ),
                       ],
                     ),
@@ -226,7 +251,8 @@ class _TodayScreenState extends State<TodayScreen> {
               child: _QuickActionButton(
                 icon: Icons.camera_alt,
                 label: l10n.scanPlant,
-                color: AppTheme.primaryGreen,
+                bgColor: AppTheme.emerald,
+                fgColor: AppTheme.pureWhite,
                 onTap: () => context.go('/crops?tab=health'),
               ),
             ),
@@ -235,7 +261,8 @@ class _TodayScreenState extends State<TodayScreen> {
               child: _QuickActionButton(
                 icon: Icons.currency_rupee,
                 label: l10n.logExpense,
-                color: AppTheme.warmAmber,
+                bgColor: AppTheme.tangerine,
+                fgColor: AppTheme.pureWhite,
                 onTap: () => context.go('/money'),
               ),
             ),
@@ -244,7 +271,8 @@ class _TodayScreenState extends State<TodayScreen> {
               child: _QuickActionButton(
                 icon: Icons.opacity,
                 label: l10n.logIrrigation,
-                color: AppTheme.skyBlue,
+                bgColor: AppTheme.sageGreen,
+                fgColor: AppTheme.pureWhite,
                 onTap: () => context.push('/irrigation'),
               ),
             ),
@@ -258,10 +286,17 @@ class _TodayScreenState extends State<TodayScreen> {
     final items = (_data?['urgent_items'] as List<dynamic>?) ?? [];
     if (items.isEmpty) {
       return [
-        const Card(
-          child: Padding(
+        Card(
+          color: AppTheme.pureWhite,
+          child: const Padding(
             padding: EdgeInsets.all(16),
-            child: Text('All clear today! Keep monitoring your field and logging expenses.'),
+            child: Row(
+              children: [
+                Icon(Icons.check_circle, color: AppTheme.sageGreen),
+                SizedBox(width: 10),
+                Expanded(child: Text('All clear today! Keep monitoring your field and logging expenses.')),
+              ],
+            ),
           ),
         ),
       ];
@@ -269,15 +304,16 @@ class _TodayScreenState extends State<TodayScreen> {
     return items.map((raw) {
       final item = raw as Map<String, dynamic>;
       final sev = (item['severity'] ?? 'medium').toString();
+      final color = _severityColor(sev);
       return Card(
         child: ListTile(
           leading: CircleAvatar(
-            backgroundColor: _severityColor(sev).withValues(alpha: 0.14),
-            child: Icon(Icons.priority_high, color: _severityColor(sev)),
+            backgroundColor: color.withValues(alpha: 0.14),
+            child: Icon(Icons.priority_high, color: color),
           ),
-          title: Text((item['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text((item['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
           subtitle: Text((item['subtitle'] ?? '').toString()),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: Icon(Icons.chevron_right, color: color),
           onTap: () {
             final route = (item['route'] ?? '/today').toString();
             if (route == '/money' || route == '/crops' || route == '/farm') {
@@ -296,37 +332,38 @@ class _QuickActionButton extends StatelessWidget {
   const _QuickActionButton({
     required this.icon,
     required this.label,
-    required this.color,
+    required this.bgColor,
+    required this.fgColor,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
-  final Color color;
+  final Color bgColor;
+  final Color fgColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 78),
+        constraints: const BoxConstraints(minHeight: 82),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          color: bgColor,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 26),
+            Icon(icon, color: fgColor, size: 26),
             const SizedBox(height: 6),
             Text(
               label,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color),
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: fgColor),
             ),
           ],
         ),

@@ -82,13 +82,13 @@ class _WeatherAlertsScreenState extends State<WeatherAlertsScreen> {
               ...alerts.map((raw) {
                 final a = raw as Map<String, dynamic>;
                 return Card(
-                  color: const Color(0xFFFEE2E2),
+                  color: AppTheme.vermilion.withValues(alpha: 0.10),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text((a['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.alertRed)),
+                        Text((a['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.vermilion)),
                         const SizedBox(height: 4),
                         Text((a['message'] ?? '').toString()),
                         const SizedBox(height: 4),

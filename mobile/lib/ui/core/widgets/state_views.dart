@@ -17,32 +17,34 @@ class OfflineStatusBanner extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final isPendingOnly = sync.isOnline;
     return Container(
       width: double.infinity,
-      color: sync.isOnline ? const Color(0xFFFEF3C7) : const Color(0xFFFEE2E2),
+      color: isPendingOnly ? AppTheme.bone : AppTheme.vermilion.withValues(alpha: 0.12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Row(
         children: [
           Icon(
-            sync.isOnline ? Icons.cloud_upload_outlined : Icons.cloud_off,
+            isPendingOnly ? Icons.cloud_upload_outlined : Icons.cloud_off,
             size: 18,
-            color: sync.isOnline ? AppTheme.warmAmber : AppTheme.alertRed,
+            color: isPendingOnly ? AppTheme.amberGlow : AppTheme.vermilion,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              sync.isOnline ? l10n.waitingToSync(sync.pendingCount) : l10n.offlineBanner,
+              isPendingOnly ? l10n.waitingToSync(sync.pendingCount) : l10n.offlineBanner,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: sync.isOnline ? AppTheme.warmAmber : AppTheme.alertRed,
+                color: isPendingOnly ? AppTheme.walnutBrown : AppTheme.vermilion,
               ),
             ),
           ),
           if (sync.pendingCount > 0)
             TextButton(
+              style: TextButton.styleFrom(foregroundColor: AppTheme.tangerine),
               onPressed: sync.isSyncing ? null : () => sync.syncPending(),
-              child: Text(l10n.syncNow),
+              child: Text(l10n.syncNow, style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
         ],
       ),
@@ -78,7 +80,7 @@ class AsyncStateView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(),
+              const CircularProgressIndicator(color: AppTheme.emerald),
               const SizedBox(height: 12),
               Text(l10n.loading),
             ],
@@ -93,11 +95,12 @@ class AsyncStateView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, size: 42, color: AppTheme.alertRed),
+              const Icon(Icons.error_outline, size: 42, color: AppTheme.vermilion),
               const SizedBox(height: 8),
               Text(error!, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(backgroundColor: AppTheme.tangerine),
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.retry),

@@ -73,63 +73,105 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthController>();
 
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      backgroundColor: AppTheme.bone,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 52, 20, 32),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppTheme.bottleGreen, AppTheme.emerald],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.asset(
-                          'assets/images/app_logo.png',
-                          width: 44,
-                          height: 44,
-                          fit: BoxFit.cover,
+                      Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.asset(
+                              'assets/images/app_logo.png',
+                              width: 48,
+                              height: 48,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            l10n.appTitle,
+                            style: const TextStyle(
+                              color: AppTheme.pureWhite,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: AppTheme.pureWhite.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: DropdownButton<String>(
+                          value: auth.localeCode,
+                          dropdownColor: AppTheme.bottleGreen,
+                          iconEnabledColor: AppTheme.pureWhite,
+                          style: const TextStyle(color: AppTheme.pureWhite, fontWeight: FontWeight.w700),
+                          underline: const SizedBox.shrink(),
+                          items: const [
+                            DropdownMenuItem(value: 'en', child: Text('English')),
+                            DropdownMenuItem(value: 'hi', child: Text('हिन्दी')),
+                            DropdownMenuItem(value: 'mr', child: Text('मराठी')),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) auth.setLocale(val);
+                          },
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Text(l10n.appTitle, style: Theme.of(context).textTheme.headlineSmall),
                     ],
                   ),
-                  DropdownButton<String>(
-                    value: auth.localeCode,
-                    underline: const SizedBox.shrink(),
-                    items: const [
-                      DropdownMenuItem(value: 'en', child: Text('English')),
-                      DropdownMenuItem(value: 'hi', child: Text('हिन्दी')),
-                      DropdownMenuItem(value: 'mr', child: Text('मराठी')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) auth.setLocale(val);
-                    },
+                  const SizedBox(height: 18),
+                  Text(
+                    l10n.loginTitle,
+                    style: const TextStyle(
+                      color: AppTheme.pureWhite,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.loginSubtitle,
+                    style: const TextStyle(color: AppTheme.bone, fontSize: 14),
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
-              Card(
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(l10n.loginTitle, style: Theme.of(context).textTheme.titleLarge),
-                      const SizedBox(height: 6),
-                      Text(l10n.loginSubtitle, style: Theme.of(context).textTheme.bodyMedium),
-                      const SizedBox(height: 20),
                       TextField(
                         controller: _phoneCtrl,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
                           labelText: l10n.phoneLabel,
                           prefixText: '+91 ',
-                          prefixIcon: const Icon(Icons.phone_android),
+                          prefixIcon: const Icon(Icons.phone_android, color: AppTheme.emerald),
                         ),
                       ),
                       if (_otpSent) ...[
@@ -138,7 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _nameCtrl,
                           decoration: const InputDecoration(
                             labelText: 'Farmer Name (optional)',
-                            prefixIcon: Icon(Icons.person_outline),
+                            prefixIcon: Icon(Icons.person_outline, color: AppTheme.walnutBrown),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -147,12 +189,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             labelText: l10n.enterOtp,
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.emerald),
                           ),
                         ),
                         const SizedBox(height: 12),
                         CheckboxListTile(
                           value: _consentChecked,
+                          activeColor: AppTheme.emerald,
                           contentPadding: EdgeInsets.zero,
                           controlAffinity: ListTileControlAffinity.leading,
                           title: Text(l10n.privacyConsent, style: const TextStyle(fontSize: 13)),
@@ -161,21 +204,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                       if (_error != null) ...[
                         const SizedBox(height: 10),
-                        Text(_error!, style: const TextStyle(color: AppTheme.alertRed, fontWeight: FontWeight.w600)),
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: AppTheme.vermilion, fontWeight: FontWeight.w700),
+                        ),
                       ],
                       const SizedBox(height: 18),
                       ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.tangerine,
+                          foregroundColor: AppTheme.pureWhite,
+                        ),
                         onPressed: _submitting ? null : (_otpSent ? _verifyOtp : _sendOtp),
                         child: _submitting
                             ? const SizedBox(
                                 height: 22,
                                 width: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite),
                               )
                             : Text(_otpSent ? l10n.verifyOtp : l10n.sendOtp),
                       ),
                       if (_otpSent)
                         TextButton(
+                          style: TextButton.styleFrom(foregroundColor: AppTheme.emerald),
                           onPressed: _submitting ? null : _sendOtp,
                           child: Text(l10n.sendOtp),
                         ),
@@ -183,8 +234,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
