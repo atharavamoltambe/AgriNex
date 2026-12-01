@@ -203,7 +203,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
   Future<void> _exportCsv() async {
     try {
       final csv = await context.read<ApiClient>().get('/finance/export') as String;
-      await Share.share(csv, subject: 'Beej2Bazaar Farm Finance Report');
+      await Share.share(csv, subject: 'Agrinex Farm Finance Report');
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export requires internet: $e')));

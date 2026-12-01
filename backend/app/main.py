@@ -22,9 +22,9 @@ from app.routers import (
 )
 
 app = FastAPI(
-    title="Beej2Bazaar API",
+    title="Agrinex API",
     version="1.1.0",
-    description="Backend API for Beej2Bazaar — the farmer-first agri-tech platform.",
+    description="Backend API for Agrinex — the farmer-first agri-tech platform.",
 )
 
 # ---------------------------------------------------------------------------
@@ -59,7 +59,7 @@ app.include_router(community.router, prefix="/api")
 @app.get("/")
 def root():
     return {
-        "message": "Beej2Bazaar Backend Running",
+        "message": "Agrinex Backend Running",
         "version": "1.1.0",
     }
 

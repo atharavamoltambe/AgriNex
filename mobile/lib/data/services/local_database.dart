@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// Offline-first SQLite mirror + pending sync queue for Beej2Bazaar.
+/// Offline-first SQLite mirror + pending sync queue for Agrinex.
 class LocalDatabase {
   LocalDatabase._();
   static final LocalDatabase instance = LocalDatabase._();

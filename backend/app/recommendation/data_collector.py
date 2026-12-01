@@ -349,7 +349,7 @@ class DataCollector:
         query = f"{village}, {taluka}, {district}, {state}, India"
         url = "https://nominatim.openstreetmap.org/search"
         headers = {
-            "User-Agent": "Beej2Bazaar-ADE-Engine/1.0 (contact: support@beej2bazaar.com)"
+            "User-Agent": "Agrinex-ADE-Engine/1.0 (contact: support@agrinex.com)"
         }
         params = {
             "q": query,

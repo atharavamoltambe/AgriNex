@@ -143,5 +143,5 @@ def export_finance_csv(farm_id: Optional[str] = Query(default=None), current_use
     return PlainTextResponse(
         content=csv_text,
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=beej2bazaar-finance.csv"},
+        headers={"Content-Disposition": "attachment; filename=agrinex-finance.csv"},
     )

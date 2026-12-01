@@ -1,11 +1,11 @@
-# Beej2Bazaar
+# Agrinex
 
 A farmer-first agricultural platform with a **FastAPI + Supabase** backend, a **Flutter mobile app (`mobile/`)**, and a **React web app (`frontend/`)**.
 
 ## Repository Structure
 
 ```text
-Beej2Bazaar-1/
+Agrinex/
   backend/            FastAPI + Supabase API, migrations, and pytest suite
   frontend/           Existing React + TypeScript web frontend
   mobile/             Flutter (Dart) offline-first mobile app (EN / HI / MR)

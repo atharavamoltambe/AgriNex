@@ -49,10 +49,10 @@ export const LoginPage: React.FC = () => {
         <div className="flex flex-col items-center mb-8">
           <img
             src="/logo.png"
-            alt="Beej2Bazaar logo"
-            className="h-16 w-16 rounded-2xl mb-3 shadow-md object-contain"
+            alt="Agrinex logo"
+            className="h-16 w-16 rounded-2xl mb-3 shadow-md object-contain bg-white p-1.5"
           />
-          <h1 className="text-3xl font-black text-white tracking-tight">Beej2Bazaar</h1>
+          <h1 className="text-3xl font-black text-white tracking-tight">Agrinex</h1>
           <p className="text-xs text-[#EFE7DA] font-bold mt-1 uppercase tracking-wider">
             Farmer Suitability & Decisions
           </p>
@@ -140,7 +140,7 @@ export const LoginPage: React.FC = () => {
               }}
               className="text-xs font-bold text-[#0F5C45] hover:underline cursor-pointer"
             >
-              {isSignUp ? 'Already have an account? Sign In' : 'New to BeejBazaar? Create Account'}
+              {isSignUp ? 'Already have an account? Sign In' : 'New to Agrinex? Create Account'}
             </button>
           </div>
         </div>

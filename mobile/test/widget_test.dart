@@ -16,8 +16,11 @@ void main() {
     final auth = AuthController(apiClient: api, tokenStorage: storage);
 
     await tester.pumpWidget(
-      ChangeNotifierProvider.value(
-        value: auth,
+      MultiProvider(
+        providers: [
+          Provider.value(value: api),
+          ChangeNotifierProvider.value(value: auth),
+        ],
         child: const MaterialApp(
           localizationsDelegates: [
             AppLocalizations.delegate,
@@ -32,7 +35,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Beej2Bazaar'), findsOneWidget);
+    expect(find.text('Agrinex'), findsOneWidget);
     expect(find.text('Farmer Login'), findsOneWidget);
     expect(find.text('Send OTP'), findsOneWidget);
   });

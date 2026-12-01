@@ -128,7 +128,7 @@ class _MoreScreenState extends State<MoreScreen> {
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
                   title: Text(l10n.privacyPolicy),
-                  subtitle: const Text('Beej2Bazaar stores farm location, soil reports, and crop photos privately for agronomy advice only.'),
+                  subtitle: const Text('Agrinex stores farm location, soil reports, and crop photos privately for agronomy advice only.'),
                 ),
                 const Divider(height: 1),
                 ListTile(

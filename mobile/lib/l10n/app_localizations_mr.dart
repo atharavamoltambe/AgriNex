@@ -9,7 +9,7 @@ class AppLocalizationsMr extends AppLocalizations {
   AppLocalizationsMr([String locale = 'mr']) : super(locale);
 
   @override
-  String get appTitle => 'बीज2बाजार';
+  String get appTitle => 'एग्रीनेक्स';
 
   @override
   String get tabToday => 'आज';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Unified Beej2Bazaar farmer-first palette combining:
+/// Unified Agrinex farmer-first palette combining:
 /// - Emerald (#0F5C45), White (#FFFFFF), Tangerine (#F28C28)
 /// - Bottle Green (#0F372B), Bone (#EFE7DA), Vermilion (#E8302B)
 /// - Sage Green (#87A96B), Walnut Brown (#5A3E2B), Amber Glow (#D5851F)

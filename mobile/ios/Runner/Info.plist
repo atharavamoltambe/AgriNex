@@ -5,14 +5,14 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Beej2Bazaar</string>
+	<string>Agrinex</string>
 	<key>CFBundleName</key>
 	<string>beej2bazaar_mobile</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Beej2Bazaar uses your camera to scan crop leaves for diseases and photograph soil health reports.</string>
+	<string>Agrinex uses your camera to scan crop leaves for diseases and photograph soil health reports.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Beej2Bazaar accesses your photo library so you can upload crop leaf images or soil test reports.</string>
+	<string>Agrinex accesses your photo library so you can upload crop leaf images or soil test reports.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Beej2Bazaar uses your farm location to fetch accurate local weather forecasts and irrigation advice.</string>
+	<string>Agrinex uses your farm location to fetch accurate local weather forecasts and irrigation advice.</string>
 </dict>
 </plist>

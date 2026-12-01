@@ -27,7 +27,15 @@ class ApiClient {
 
   final SecureTokenStorage _tokenStorage;
   final http.Client _http;
-  final String _baseUrl;
+  String _baseUrl;
+
+  String get baseUrl => _baseUrl;
+  void setBaseUrl(String url) {
+    final trimmed = url.trim().replaceAll(RegExp(r'/+$'), '');
+    if (trimmed.isNotEmpty) {
+      _baseUrl = trimmed;
+    }
+  }
 
   static const Duration _timeout = Duration(seconds: 10);
 
@@ -56,7 +64,7 @@ class ApiClient {
     } on TimeoutException {
       throw ApiException(
         408,
-        'Server timed out. Make sure the Beej2Bazaar backend is running on port 8000 and USB forwarding is active.',
+        'Server timed out. Make sure the Agrinex backend is running on port 8000 and USB forwarding is active.',
       );
     } on SocketException {
       throw ApiException(

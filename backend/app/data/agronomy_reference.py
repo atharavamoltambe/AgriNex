@@ -1,5 +1,5 @@
 """
-Curated agronomy reference tables for Beej2Bazaar V1 MVP.
+Curated agronomy reference tables for Agrinex V1 MVP.
 Kept as structured data so agronomy teams can review/edit values without touching business logic.
 """
 

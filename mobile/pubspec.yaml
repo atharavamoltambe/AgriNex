@@ -1,5 +1,5 @@
 name: beej2bazaar_mobile
-description: Beej2Bazaar farmer-first mobile application (Flutter + Offline-First + FastAPI).
+description: Agrinex farmer-first mobile application (Flutter + Offline-First + FastAPI).
 publish_to: "none"
 version: 1.0.0+1
 

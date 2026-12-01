@@ -29,13 +29,13 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: authController),
         ChangeNotifierProvider.value(value: syncRepo),
       ],
-      child: Beej2BazaarApp(authController: authController),
+      child: AgrinexApp(authController: authController),
     ),
   );
 }
 
-class Beej2BazaarApp extends StatelessWidget {
-  const Beej2BazaarApp({super.key, required this.authController});
+class AgrinexApp extends StatelessWidget {
+  const AgrinexApp({super.key, required this.authController});
   final AuthController authController;
 
   @override
@@ -44,7 +44,7 @@ class Beej2BazaarApp extends StatelessWidget {
     final router = buildAppRouter(authController);
 
     return MaterialApp.router(
-      title: 'Beej2Bazaar',
+      title: 'Agrinex',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme(),
       locale: Locale(localeCode),

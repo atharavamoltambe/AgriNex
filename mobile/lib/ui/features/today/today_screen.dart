@@ -78,7 +78,11 @@ class _TodayScreenState extends State<TodayScreen> {
           padding: const EdgeInsets.all(8),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.asset('assets/images/app_logo.png', fit: BoxFit.cover),
+            child: Container(
+              color: AppTheme.pureWhite,
+              padding: const EdgeInsets.all(3),
+              child: Image.asset('assets/images/app_logo.png', fit: BoxFit.contain),
+            ),
           ),
         ),
         title: Text(l10n.todayGreeting(name)),

@@ -160,7 +160,7 @@ export const OnboardingPage: React.FC = () => {
       <header className="max-w-3xl mx-auto w-full flex items-center justify-between mb-8">
         <div className="flex items-center gap-2">
           <Sprout className="text-[#2E7D32]" size={24} />
-          <span className="font-black text-slate-800 text-lg tracking-tight">BeejBazaar Onboarding</span>
+          <span className="font-black text-slate-800 text-lg tracking-tight">Agrinex Onboarding</span>
         </div>
         <button
           onClick={logout}
@@ -493,7 +493,7 @@ export const OnboardingPage: React.FC = () => {
 
       {/* Footer copyright */}
       <footer className="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-8">
-        BeejBazaar DECISION ENGINE v1.0.0
+        Agrinex DECISION ENGINE v1.0.0
       </footer>
     </div>
   );

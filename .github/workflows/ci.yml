@@ -1,4 +1,4 @@
-name: Beej2Bazaar CI
+name: Agrinex CI
 
 on:
   pull_request:

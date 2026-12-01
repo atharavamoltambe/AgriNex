@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 # use a special UUID and handle it at the display layer.
 # -------------------------------------------------------------------------
 SYSTEM_USER_ID   = "00000000-0000-0000-0000-000000000000"
-SYSTEM_AUTHOR_NAME = "🌾 Beej2Bazaar System"
+SYSTEM_AUTHOR_NAME = "🌾 Agrinex System"
 
 
 class PostService:

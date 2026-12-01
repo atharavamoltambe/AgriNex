@@ -13,7 +13,7 @@ const RootAppContent: React.FC = () => {
       <div className="min-h-screen bg-[#F7FAF4] flex flex-col items-center justify-center gap-3">
         <img
           src="/logo.png"
-          alt="Beej2Bazaar logo"
+          alt="Agrinex logo"
           className="h-14 w-14 rounded-2xl shadow-sm animate-bounce object-contain"
         />
         <div className="flex items-center gap-2 text-slate-400 text-xs font-black uppercase tracking-wider">

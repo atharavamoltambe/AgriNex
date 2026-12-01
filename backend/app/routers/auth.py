@@ -112,7 +112,7 @@ def _send_twilio_sms(phone: str, otp: str) -> None:
         data={
             "To": phone,
             "From": settings.TWILIO_FROM_NUMBER,
-            "Body": f"Your Beej2Bazaar login OTP is {otp}. Valid for 5 minutes. Do not share it.",
+            "Body": f"Your Agrinex login OTP is {otp}. Valid for 5 minutes. Do not share it.",
         },
         auth=(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN),
         timeout=10.0,

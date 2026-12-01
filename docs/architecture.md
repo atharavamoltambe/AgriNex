@@ -1,8 +1,8 @@
-# Beej2Bazaar Architecture & Mobile App Guide
+# Agrinex Architecture & Mobile App Guide
 
 ## Overview
 
-Beej2Bazaar uses a single **FastAPI + Supabase** backend powering both the existing **React web app (`frontend/`)** and the new **Flutter mobile app (`mobile/`)**.
+Agrinex uses a single **FastAPI + Supabase** backend powering both the existing **React web app (`frontend/`)** and the new **Flutter mobile app (`mobile/`)**.
 
 - **Backend (`backend/`)**: FastAPI REST API, OpenAPI schema at `/openapi.json`, Supabase (Postgres + Auth + Private Storage), Open-Meteo grid-cached weather, PyFAO evapotranspiration math, and optional Gemini vision/explanations.
 - **Mobile (`mobile/`)**: Flutter (Dart) with `go_router`, `provider`, `flutter_secure_storage`, `sqflite` offline cache & sync queue, and `flutter_localizations` (`en`, `hi`, `mr`).

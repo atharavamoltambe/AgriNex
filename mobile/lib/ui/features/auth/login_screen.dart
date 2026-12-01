@@ -4,6 +4,7 @@ import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/repositories/auth_controller.dart';
+import '../../../data/services/api_client.dart';
 import '../../core/theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,17 +18,26 @@ class _LoginScreenState extends State<LoginScreen> {
   final _phoneCtrl = TextEditingController();
   final _otpCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
+  final _serverCtrl = TextEditingController();
 
   bool _otpSent = false;
   bool _consentChecked = true;
   bool _submitting = false;
+  bool _showServerSettings = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _serverCtrl.text = context.read<ApiClient>().baseUrl;
+  }
 
   @override
   void dispose() {
     _phoneCtrl.dispose();
     _otpCtrl.dispose();
     _nameCtrl.dispose();
+    _serverCtrl.dispose();
     super.dispose();
   }
 
@@ -121,11 +131,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(14),
-                            child: Image.asset(
-                              'assets/images/app_logo.png',
+                            child: Container(
                               width: 48,
                               height: 48,
-                              fit: BoxFit.cover,
+                              color: AppTheme.pureWhite,
+                              padding: const EdgeInsets.all(4),
+                              child: Image.asset(
+                                'assets/images/app_logo.png',
+                                fit: BoxFit.contain,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -270,6 +284,46 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: _submitting ? null : _sendOtp,
                           child: Text(l10n.sendOtp),
                         ),
+                      const SizedBox(height: 6),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: AppTheme.walnutBrown),
+                        onPressed: () => setState(() => _showServerSettings = !_showServerSettings),
+                        icon: const Icon(Icons.settings_ethernet, size: 16),
+                        label: const Text('Server Connection', style: TextStyle(fontSize: 12)),
+                      ),
+                      if (_showServerSettings) ...[
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _serverCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Backend API URL',
+                            hintText: 'http://192.168.1.42:8000/api',
+                          ),
+                          onChanged: (v) => context.read<ApiClient>().setBaseUrl(v),
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            ActionChip(
+                              label: const Text('USB (127.0.0.1)'),
+                              onPressed: () {
+                                const url = 'http://127.0.0.1:8000/api';
+                                _serverCtrl.text = url;
+                                context.read<ApiClient>().setBaseUrl(url);
+                              },
+                            ),
+                            ActionChip(
+                              label: const Text('Wi-Fi (192.168.1.42)'),
+                              onPressed: () {
+                                const url = 'http://192.168.1.42:8000/api';
+                                _serverCtrl.text = url;
+                                context.read<ApiClient>().setBaseUrl(url);
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
