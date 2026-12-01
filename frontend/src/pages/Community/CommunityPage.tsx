@@ -9,7 +9,7 @@ import { MarketFeedCard } from '../../components/cards/MarketFeedCard';
 import { CommentModal } from '../../components/cards/CommentModal';
 import { mockFeedPosts, FeedPost, FeedComment } from './mockData';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquare, Heart, RefreshCw } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 
 interface CommunityPageProps {
   onBackToDashboard: () => void;

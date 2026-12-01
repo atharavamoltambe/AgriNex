@@ -14,7 +14,7 @@ import { RecommendPage } from '../Recommend/RecommendPage';
 import { IrrigationPage } from '../Irrigation/IrrigationPage';
 import { PlantHealthPage } from '../PlantHealth/PlantHealthPage';
 import { CommunityPage } from '../Community/CommunityPage';
-import { Users, ArrowLeft, Loader2, LogOut, Sprout, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Loader2, LogOut, Sprout, ShieldAlert } from 'lucide-react';
 import { 
   WeatherData, 
   CurrentCropData, 

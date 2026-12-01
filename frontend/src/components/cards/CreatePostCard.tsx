@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Card } from '../ui/Card';
-import { Camera, Image as ImageIcon, Send, HelpCircle, FileText, Check, X } from 'lucide-react';
+import { Camera, Send, HelpCircle, FileText, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface CreatePostCardProps {
@@ -12,7 +12,6 @@ interface CreatePostCardProps {
 export const CreatePostCard: React.FC<CreatePostCardProps> = ({
   onPostCreated,
   userAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-  userName = 'Ramesh Patil'
 }) => {
   const [content, setContent] = useState('');
   const [postType, setPostType] = useState<'update' | 'question'>('update');
@@ -42,11 +41,6 @@ export const CreatePostCard: React.FC<CreatePostCardProps> = ({
 
   const triggerFileSelect = () => {
     fileInputRef.current?.click();
-  };
-
-  // Pre-configured mock images for easy crop attachment demo
-  const selectMockAttachment = (url: string) => {
-    setAttachedImage(url);
   };
 
   return (

@@ -29,16 +29,17 @@ class _FarmProfileScreenState extends State<FarmProfileScreen> {
   }
 
   Future<void> _load() async {
+    final syncRepo = context.read<OfflineSyncRepository>();
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final list = await context.read<OfflineSyncRepository>().fetchListWithCache('farms_list', '/farms');
+      final list = await syncRepo.fetchListWithCache('farms_list', '/farms');
       _farms = list.cast<Map<String, dynamic>>();
       if (_farms.isNotEmpty) {
         final primaryId = _farms.first['id'].toString();
-        _soil = await context.read<OfflineSyncRepository>().fetchWithCache('soil_$primaryId', '/farms/$primaryId/soil');
+        _soil = await syncRepo.fetchWithCache('soil_$primaryId', '/farms/$primaryId/soil');
       }
     } catch (e) {
       _error = e.toString();

@@ -6,7 +6,7 @@ import { WeatherSummaryCard } from '../../components/cards/WeatherSummaryCard';
 import { CropInfoCard } from '../../components/cards/CropInfoCard';
 import { ExplanationCard } from '../../components/cards/ExplanationCard';
 import { ArrowLeft, Droplets, Loader2, Play, Square, Check } from 'lucide-react';
-import { IrrigationPageData, IrrigationToday } from '../../types';
+import { IrrigationPageData } from '../../types';
 
 interface IrrigationPageProps {
   onBackToDashboard: () => void;

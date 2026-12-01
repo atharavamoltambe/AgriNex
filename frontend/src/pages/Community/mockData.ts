@@ -1,4 +1,3 @@
-import { PlantHealthData } from '../../types';
 import sweetMaizeImg from './sweet_maize.png';
 
 export interface FeedComment {

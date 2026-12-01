@@ -15,7 +15,13 @@ from app.core.config import settings
 from app.database.supabase import admin_supabase, auth_supabase
 from app.dependencies.auth import get_current_user
 from app.schemas.auth import LoginRequest, SignupRequest
-from app.services.auth_service import sign_in, sign_up
+from app.services.auth_service import (
+    is_local_dev_auth_mode,
+    issue_dev_session,
+    refresh_dev_session,
+    sign_in,
+    sign_up,
+)
 from app.services.profile_service import ProfileService
 
 logger = logging.getLogger(__name__)
@@ -148,6 +154,9 @@ def _issue_session_for_verified_phone(phone: str, name: Optional[str]) -> dict:
     Create or retrieve a Supabase user by phone (never accepting client roles)
     and issue a real Supabase session using a random ephemeral password or phone auth.
     """
+    if is_local_dev_auth_mode():
+        return issue_dev_session(phone, name)
+
     clean_phone = re.sub(r"\D", "", phone)
     synthetic_email = f"phone_{clean_phone}@users.beej2bazaar.local"
     random_password = secrets.token_urlsafe(32)
@@ -243,7 +252,19 @@ async def otp_request(data: OTPRequest, request: Request):
             _send_msg91_sms(phone, otp)
         return {"message": "OTP sent via SMS", "provider": provider, "expires_in_seconds": OTP_TTL_SECONDS}
 
-    # Default: Supabase Phone Auth
+    # Default: Supabase Phone Auth (or gated local-dev OTP when Supabase is not configured)
+    if is_local_dev_auth_mode():
+        _OTP_RECORDS[phone] = {
+            "hash": _hash_otp(phone, settings.DEV_OTP_CODE),
+            "expires_at": time.monotonic() + OTP_TTL_SECONDS,
+            "attempts": 0,
+        }
+        return {
+            "message": "Development OTP generated (ALLOW_DEV_OTP=true)",
+            "provider": "dev",
+            "expires_in_seconds": OTP_TTL_SECONDS,
+        }
+
     try:
         auth_supabase.auth.sign_in_with_otp({"phone": phone})
         return {"message": "OTP sent via SMS", "provider": "supabase", "expires_in_seconds": OTP_TTL_SECONDS}
@@ -312,6 +333,14 @@ async def otp_verify(data: OTPVerifyRequest):
 
 @router.post("/refresh")
 async def refresh_token(data: RefreshTokenRequest):
+    if is_local_dev_auth_mode():
+        refreshed = refresh_dev_session(data.refresh_token)
+        if refreshed:
+            return refreshed
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+        )
     try:
         session = auth_supabase.auth.refresh_session(data.refresh_token)
         return {
@@ -338,6 +367,15 @@ async def login(data: LoginRequest):
 
 @router.get("/me")
 async def me(current_user=Depends(get_current_user)):
+    if is_local_dev_auth_mode():
+        return {
+            "id": current_user.id,
+            "email": current_user.email,
+            "phone": getattr(current_user, "phone", "") or "",
+            "name": (current_user.user_metadata or {}).get("name") or "Farmer",
+            "role": (current_user.user_metadata or {}).get("role") or "farmer",
+            "is_profile_complete": True,
+        }
     profile = ProfileService.get_or_create_profile(current_user)
     return {
         "id": current_user.id,

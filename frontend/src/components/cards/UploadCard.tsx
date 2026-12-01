@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Card } from '../ui/Card';
-import { Camera, UploadCloud, Leaf, Loader2 } from 'lucide-react';
+import { Camera, UploadCloud, Leaf } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface UploadCardProps {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,7 +13,7 @@ class ApiException implements Exception {
   final String message;
 
   @override
-  String toString() => 'ApiException($statusCode): $message';
+  String toString() => message;
 }
 
 class ApiClient {
@@ -27,6 +28,8 @@ class ApiClient {
   final SecureTokenStorage _tokenStorage;
   final http.Client _http;
   final String _baseUrl;
+
+  static const Duration _timeout = Duration(seconds: 10);
 
   Uri _uri(String path, [Map<String, String>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
@@ -47,10 +50,30 @@ class ApiClient {
     return headers;
   }
 
+  Future<http.Response> _run(Future<http.Response> Function() fn) async {
+    try {
+      return await fn().timeout(_timeout);
+    } on TimeoutException {
+      throw ApiException(
+        408,
+        'Server timed out. Make sure the Beej2Bazaar backend is running on port 8000 and USB forwarding is active.',
+      );
+    } on SocketException {
+      throw ApiException(
+        0,
+        'Cannot reach backend server ($_baseUrl). Start the FastAPI server on port 8000 and check connection.',
+      );
+    } on http.ClientException catch (e) {
+      throw ApiException(0, 'Network error: ${e.message}');
+    }
+  }
+
   Future<dynamic> get(String path, {Map<String, String>? query}) async {
-    var response = await _http.get(_uri(path, query), headers: await _headers());
+    final hdrs = await _headers();
+    var response = await _run(() => _http.get(_uri(path, query), headers: hdrs));
     if (response.statusCode == 401 && await _tryRefresh()) {
-      response = await _http.get(_uri(path, query), headers: await _headers());
+      final freshHdrs = await _headers();
+      response = await _run(() => _http.get(_uri(path, query), headers: freshHdrs));
     }
     return _decodeOrThrow(response);
   }
@@ -60,41 +83,35 @@ class ApiClient {
     Object? body,
     bool withAuth = true,
   }) async {
-    var response = await _http.post(
-      _uri(path),
-      headers: await _headers(withAuth: withAuth),
-      body: body != null ? jsonEncode(body) : null,
-    );
+    final hdrs = await _headers(withAuth: withAuth);
+    final encoded = body != null ? jsonEncode(body) : null;
+    var response = await _run(() => _http.post(_uri(path), headers: hdrs, body: encoded));
     if (withAuth && response.statusCode == 401 && await _tryRefresh()) {
-      response = await _http.post(
-        _uri(path),
-        headers: await _headers(withAuth: true),
-        body: body != null ? jsonEncode(body) : null,
-      );
+      final freshHdrs = await _headers(withAuth: true);
+      response = await _run(() => _http.post(_uri(path), headers: freshHdrs, body: encoded));
     }
     return _decodeOrThrow(response);
   }
 
   Future<dynamic> put(String path, {Object? body}) async {
-    final response = await _http.put(
-      _uri(path),
-      headers: await _headers(),
-      body: body != null ? jsonEncode(body) : null,
+    final hdrs = await _headers();
+    final response = await _run(
+      () => _http.put(_uri(path), headers: hdrs, body: body != null ? jsonEncode(body) : null),
     );
     return _decodeOrThrow(response);
   }
 
   Future<dynamic> patch(String path, {Object? body}) async {
-    final response = await _http.patch(
-      _uri(path),
-      headers: await _headers(),
-      body: body != null ? jsonEncode(body) : null,
+    final hdrs = await _headers();
+    final response = await _run(
+      () => _http.patch(_uri(path), headers: hdrs, body: body != null ? jsonEncode(body) : null),
     );
     return _decodeOrThrow(response);
   }
 
   Future<dynamic> delete(String path) async {
-    final response = await _http.delete(_uri(path), headers: await _headers());
+    final hdrs = await _headers();
+    final response = await _run(() => _http.delete(_uri(path), headers: hdrs));
     return _decodeOrThrow(response);
   }
 
@@ -116,20 +133,25 @@ class ApiClient {
     for (final extra in extraFilePaths) {
       request.files.add(await http.MultipartFile.fromPath(extraField, extra));
     }
-    final streamed = await request.send();
-    final response = await http.Response.fromStream(streamed);
-    return _decodeOrThrow(response);
+    try {
+      final streamed = await request.send().timeout(const Duration(seconds: 25));
+      final response = await http.Response.fromStream(streamed);
+      return _decodeOrThrow(response);
+    } on TimeoutException {
+      throw ApiException(408, 'Upload timed out. Check your connection.');
+    } on SocketException {
+      throw ApiException(0, 'Cannot reach server for upload.');
+    }
   }
 
   Future<bool> _tryRefresh() async {
     final refresh = await _tokenStorage.getRefreshToken();
     if (refresh == null || refresh.isEmpty) return false;
     try {
-      final resp = await _http.post(
-        _uri('/auth/refresh'),
-        headers: await _headers(withAuth: false),
-        body: jsonEncode({'refresh_token': refresh}),
-      );
+      final hdrs = await _headers(withAuth: false);
+      final resp = await _http
+          .post(_uri('/auth/refresh'), headers: hdrs, body: jsonEncode({'refresh_token': refresh}))
+          .timeout(_timeout);
       if (resp.statusCode != 200) return false;
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final existingUser = await _tokenStorage.getUserJson() ?? '{}';

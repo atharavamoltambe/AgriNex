@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card } from '../ui/Card';
-import { RefreshCw, Trash2, ShieldAlert, Cpu } from 'lucide-react';
+import { RefreshCw, Trash2, Cpu } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface PreviewCardProps {

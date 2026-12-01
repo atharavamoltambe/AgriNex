@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, HeartPulse, Loader2, Sparkles, RefreshCw } from 'lucide-react';
+import { ArrowLeft, HeartPulse, Sparkles, RefreshCw } from 'lucide-react';
 import { UploadCard } from '../../components/cards/UploadCard';
 import { PreviewCard } from '../../components/cards/PreviewCard';
 import { PredictionCard } from '../../components/cards/PredictionCard';
@@ -8,7 +8,7 @@ import { TreatmentCard } from '../../components/cards/TreatmentCard';
 import { NearbyAlertCard } from '../../components/cards/NearbyAlertCard';
 import { GovernmentAdvisoryCard } from '../../components/cards/GovernmentAdvisoryCard';
 import { PlantHealthData } from '../../types';
-import { mockDiseaseScenarios, MockDiseaseScenario } from './mockData';
+import { mockDiseaseScenarios } from './mockData';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface PlantHealthPageProps {

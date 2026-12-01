@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card } from '../ui/Card';
-import { Sparkles, Activity } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { ConfidenceBadge } from './ConfidenceBadge';
 
 interface PredictionCardProps {

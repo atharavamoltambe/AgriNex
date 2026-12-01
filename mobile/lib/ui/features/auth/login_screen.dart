@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -30,18 +31,33 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  String? _validatePhone(String raw) {
+    final digits = raw.replaceAll(RegExp(r'\D'), '');
+    if (digits.length != 10) {
+      return 'Please enter a valid 10-digit mobile number.';
+    }
+    return null;
+  }
+
   Future<void> _sendOtp() async {
+    final phoneErr = _validatePhone(_phoneCtrl.text);
+    if (phoneErr != null) {
+      setState(() => _error = phoneErr);
+      return;
+    }
+
     setState(() {
       _submitting = true;
       _error = null;
     });
     try {
-      await context.read<AuthController>().requestOtp(_phoneCtrl.text.trim());
-      setState(() => _otpSent = true);
+      final digits = _phoneCtrl.text.replaceAll(RegExp(r'\D'), '');
+      await context.read<AuthController>().requestOtp(digits);
+      if (mounted) setState(() => _otpSent = true);
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = e.toString());
     } finally {
-      setState(() => _submitting = false);
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -50,20 +66,27 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _error = 'Please accept the privacy consent to continue.');
       return;
     }
+    final otp = _otpCtrl.text.trim();
+    if (otp.length < 4) {
+      setState(() => _error = 'Enter the OTP sent to your phone.');
+      return;
+    }
+
     setState(() {
       _submitting = true;
       _error = null;
     });
     try {
+      final digits = _phoneCtrl.text.replaceAll(RegExp(r'\D'), '');
       await context.read<AuthController>().verifyOtp(
-            phone: _phoneCtrl.text.trim(),
-            otp: _otpCtrl.text.trim(),
+            phone: digits,
+            otp: otp,
             name: _nameCtrl.text.trim(),
           );
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) setState(() => _error = e.toString());
     } finally {
-      setState(() => _submitting = false);
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -168,8 +191,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextField(
                         controller: _phoneCtrl,
                         keyboardType: TextInputType.phone,
+                        maxLength: 10,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         decoration: InputDecoration(
                           labelText: l10n.phoneLabel,
+                          hintText: '9876543210',
+                          counterText: '',
                           prefixText: '+91 ',
                           prefixIcon: const Icon(Icons.phone_android, color: AppTheme.emerald),
                         ),
@@ -187,8 +214,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextField(
                           controller: _otpCtrl,
                           keyboardType: TextInputType.number,
+                          maxLength: 6,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           decoration: InputDecoration(
                             labelText: l10n.enterOtp,
+                            counterText: '',
                             prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.emerald),
                           ),
                         ),
@@ -203,24 +233,34 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                       if (_error != null) ...[
-                        const SizedBox(height: 10),
-                        Text(
-                          _error!,
-                          style: const TextStyle(color: AppTheme.vermilion, fontWeight: FontWeight.w700),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppTheme.vermilion.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppTheme.vermilion.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            _error!,
+                            style: const TextStyle(color: AppTheme.vermilion, fontWeight: FontWeight.w700, fontSize: 13),
+                          ),
                         ),
                       ],
                       const SizedBox(height: 18),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.tangerine,
+                          disabledBackgroundColor: AppTheme.tangerine.withValues(alpha: 0.7),
                           foregroundColor: AppTheme.pureWhite,
+                          disabledForegroundColor: AppTheme.pureWhite,
                         ),
                         onPressed: _submitting ? null : (_otpSent ? _verifyOtp : _sendOtp),
                         child: _submitting
                             ? const SizedBox(
                                 height: 22,
                                 width: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite),
+                                child: CircularProgressIndicator(strokeWidth: 2.5, color: AppTheme.pureWhite),
                               )
                             : Text(_otpSent ? l10n.verifyOtp : l10n.sendOtp),
                       ),

@@ -77,13 +77,15 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
 
   Future<void> _runScan() async {
     if (_pickedImages.isEmpty) return;
+    final api = context.read<ApiClient>();
+    final syncRepo = context.read<OfflineSyncRepository>();
     setState(() {
       _scanning = true;
       _scanMessage = null;
       _scanResult = null;
     });
     try {
-      final res = await context.read<ApiClient>().uploadMultipart(
+      final res = await api.uploadMultipart(
         '/disease/detect',
         fileField: 'image',
         filePath: _pickedImages.first,
@@ -93,7 +95,7 @@ class _CropsHubScreenState extends State<CropsHubScreen> with SingleTickerProvid
       if (mounted) setState(() => _scanResult = res);
     } catch (_) {
       // Offline fallback: queue photos locally and notify when connected
-      await context.read<OfflineSyncRepository>().queueCropScan(
+      await syncRepo.queueCropScan(
             farmId: _cropPlan?['farm_id']?.toString(),
             cropName: _selectedCrop,
             imagePaths: List<String>.from(_pickedImages),

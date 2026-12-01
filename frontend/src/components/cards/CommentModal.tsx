@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Send, MessageSquare, ShieldCheck } from 'lucide-react';
-import { FeedPost, FeedComment } from '../../pages/Community/mockData';
+import { FeedPost } from '../../pages/Community/mockData';
 import { motion } from 'framer-motion';
 
 interface CommentModalProps {
