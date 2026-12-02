@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:beej2bazaar_mobile/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -8,51 +7,63 @@ import '../../../data/services/api_client.dart';
 import '../../core/theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.initialSignUp = false});
+
+  final bool initialSignUp;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _phoneCtrl = TextEditingController();
-  final _otpCtrl = TextEditingController();
-  final _nameCtrl = TextEditingController();
-  final _serverCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _confirmPasswordCtrl = TextEditingController();
 
-  bool _otpSent = false;
-  bool _consentChecked = true;
+  late bool _isSignUp;
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
   bool _submitting = false;
-  bool _showServerSettings = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _serverCtrl.text = context.read<ApiClient>().baseUrl;
+    _isSignUp = widget.initialSignUp;
   }
 
   @override
   void dispose() {
-    _phoneCtrl.dispose();
-    _otpCtrl.dispose();
-    _nameCtrl.dispose();
-    _serverCtrl.dispose();
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    _confirmPasswordCtrl.dispose();
     super.dispose();
   }
 
-  String? _validatePhone(String raw) {
-    final digits = raw.replaceAll(RegExp(r'\D'), '');
-    if (digits.length != 10) {
-      return 'Please enter a valid 10-digit mobile number.';
+  String? _validateInputs() {
+    final email = _emailCtrl.text.trim();
+    final password = _passwordCtrl.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      return 'Please fill in all fields.';
+    }
+    final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!emailRegex.hasMatch(email)) {
+      return 'Please enter a valid email address.';
+    }
+    if (password.length < 6) {
+      return 'Password must be at least 6 characters.';
+    }
+    if (_isSignUp && password != _confirmPasswordCtrl.text) {
+      return 'Passwords do not match.';
     }
     return null;
   }
 
-  Future<void> _sendOtp() async {
-    final phoneErr = _validatePhone(_phoneCtrl.text);
-    if (phoneErr != null) {
-      setState(() => _error = phoneErr);
+  Future<void> _submit() async {
+    final validationError = _validateInputs();
+    if (validationError != null) {
+      setState(() => _error = validationError);
       return;
     }
 
@@ -60,44 +71,42 @@ class _LoginScreenState extends State<LoginScreen> {
       _submitting = true;
       _error = null;
     });
+
+    final auth = context.read<AuthController>();
+    final email = _emailCtrl.text.trim();
+    final password = _passwordCtrl.text;
+
     try {
-      final digits = _phoneCtrl.text.replaceAll(RegExp(r'\D'), '');
-      await context.read<AuthController>().requestOtp(digits);
-      if (mounted) setState(() => _otpSent = true);
-    } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (_isSignUp) {
+        await auth.signUpWithEmail(email: email, password: password);
+      } else {
+        await auth.loginWithEmail(email: email, password: password);
+      }
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() => _error = e.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = _isSignUp
+              ? 'Registration failed. Check if email is already in use.'
+              : 'Invalid email or password.',
+        );
+      }
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
     }
   }
 
-  Future<void> _verifyOtp() async {
-    if (!_consentChecked) {
-      setState(() => _error = 'Please accept the privacy consent to continue.');
-      return;
-    }
-    final otp = _otpCtrl.text.trim();
-    if (otp.length < 4) {
-      setState(() => _error = 'Enter the OTP sent to your phone.');
-      return;
-    }
-
+  void _toggleMode() {
     setState(() {
-      _submitting = true;
+      _isSignUp = !_isSignUp;
       _error = null;
+      _confirmPasswordCtrl.clear();
     });
-    try {
-      final digits = _phoneCtrl.text.replaceAll(RegExp(r'\D'), '');
-      await context.read<AuthController>().verifyOtp(
-            phone: digits,
-            otp: otp,
-            name: _nameCtrl.text.trim(),
-          );
-    } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
-    } finally {
-      if (mounted) setState(() => _submitting = false);
-    }
   }
 
   @override
@@ -106,230 +115,325 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthController>();
 
     return Scaffold(
-      backgroundColor: AppTheme.bone,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 52, 20, 32),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppTheme.bottleGreen, AppTheme.emerald],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [AppTheme.bottleGreen, AppTheme.emerald, AppTheme.bottleGreen],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.pureWhite.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: DropdownButton<String>(
+                      value: auth.localeCode,
+                      dropdownColor: AppTheme.bottleGreen,
+                      iconEnabledColor: AppTheme.pureWhite,
+                      style: const TextStyle(
+                        color: AppTheme.pureWhite,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      underline: const SizedBox.shrink(),
+                      items: const [
+                        DropdownMenuItem(value: 'en', child: Text('English')),
+                        DropdownMenuItem(value: 'hi', child: Text('हिन्दी')),
+                        DropdownMenuItem(value: 'mr', child: Text('मराठी')),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) auth.setLocale(val);
+                      },
+                    ),
+                  ),
                 ),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Container(
-                              width: 48,
-                              height: 48,
-                              color: AppTheme.pureWhite,
-                              padding: const EdgeInsets.all(4),
-                              child: Image.asset(
-                                'assets/images/app_logo.png',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            l10n.appTitle,
-                            style: const TextStyle(
-                              color: AppTheme.pureWhite,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                            ),
+                const SizedBox(height: 12),
+                Column(
+                  children: [
+                    Container(
+                      width: 68,
+                      height: 68,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.pureWhite,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: AppTheme.pureWhite.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: DropdownButton<String>(
-                          value: auth.localeCode,
-                          dropdownColor: AppTheme.bottleGreen,
-                          iconEnabledColor: AppTheme.pureWhite,
-                          style: const TextStyle(color: AppTheme.pureWhite, fontWeight: FontWeight.w700),
-                          underline: const SizedBox.shrink(),
-                          items: const [
-                            DropdownMenuItem(value: 'en', child: Text('English')),
-                            DropdownMenuItem(value: 'hi', child: Text('हिन्दी')),
-                            DropdownMenuItem(value: 'mr', child: Text('मराठी')),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) auth.setLocale(val);
-                          },
-                        ),
+                      child: Image.asset(
+                        'assets/images/app_logo.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.appTitle,
+                      style: const TextStyle(
+                        color: AppTheme.pureWhite,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'FARMER SUITABILITY & DECISIONS',
+                      style: TextStyle(
+                        color: AppTheme.bone,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bone,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.18),
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    l10n.loginTitle,
-                    style: const TextStyle(
-                      color: AppTheme.pureWhite,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.loginSubtitle,
-                    style: const TextStyle(color: AppTheme.bone, fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextField(
-                        controller: _phoneCtrl,
-                        keyboardType: TextInputType.phone,
-                        maxLength: 10,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        decoration: InputDecoration(
-                          labelText: l10n.phoneLabel,
-                          hintText: '9876543210',
-                          counterText: '',
-                          prefixText: '+91 ',
-                          prefixIcon: const Icon(Icons.phone_android, color: AppTheme.emerald),
+                      Text(
+                        _isSignUp ? 'Create Account' : 'Sign In',
+                        style: const TextStyle(
+                          color: AppTheme.bottleGreen,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                      if (_otpSent) ...[
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _nameCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Farmer Name (optional)',
-                            prefixIcon: Icon(Icons.person_outline, color: AppTheme.walnutBrown),
+                      const SizedBox(height: 6),
+                      Text(
+                        _isSignUp
+                            ? 'Enter your details below to register a new farmer account.'
+                            : 'Sign in to access your dashboard, recommendations, and irrigation setup.',
+                        style: const TextStyle(
+                          color: AppTheme.walnutBrown,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'EMAIL ADDRESS',
+                        style: TextStyle(
+                          color: AppTheme.walnutBrown,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _emailCtrl,
+                        enabled: !_submitting,
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          hintText: 'name@example.com',
+                          filled: true,
+                          fillColor: AppTheme.pureWhite,
+                          prefixIcon: const Icon(Icons.mail_outline, color: AppTheme.walnutBrown),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(color: AppTheme.emerald, width: 1.8),
                           ),
                         ),
-                        const SizedBox(height: 14),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'PASSWORD',
+                        style: TextStyle(
+                          color: AppTheme.walnutBrown,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _passwordCtrl,
+                        enabled: !_submitting,
+                        obscureText: _obscurePassword,
+                        textInputAction: _isSignUp ? TextInputAction.next : TextInputAction.done,
+                        onSubmitted: (_) {
+                          if (!_isSignUp) _submit();
+                        },
+                        decoration: InputDecoration(
+                          hintText: '••••••••',
+                          filled: true,
+                          fillColor: AppTheme.pureWhite,
+                          prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.walnutBrown),
+                          suffixIcon: IconButton(
+                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            icon: Icon(
+                              _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                              color: AppTheme.walnutBrown,
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(color: AppTheme.emerald, width: 1.8),
+                          ),
+                        ),
+                      ),
+                      if (_isSignUp) ...[
+                        const SizedBox(height: 16),
+                        const Text(
+                          'CONFIRM PASSWORD',
+                          style: TextStyle(
+                            color: AppTheme.walnutBrown,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
                         TextField(
-                          controller: _otpCtrl,
-                          keyboardType: TextInputType.number,
-                          maxLength: 6,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          controller: _confirmPasswordCtrl,
+                          enabled: !_submitting,
+                          obscureText: _obscureConfirm,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _submit(),
                           decoration: InputDecoration(
-                            labelText: l10n.enterOtp,
-                            counterText: '',
-                            prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.emerald),
+                            hintText: '••••••••',
+                            filled: true,
+                            fillColor: AppTheme.pureWhite,
+                            prefixIcon: const Icon(Icons.lock_reset_outlined, color: AppTheme.walnutBrown),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                              icon: Icon(
+                                _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                color: AppTheme.walnutBrown,
+                              ),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide(color: AppTheme.walnutBrown.withValues(alpha: 0.15)),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(color: AppTheme.emerald, width: 1.8),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        CheckboxListTile(
-                          value: _consentChecked,
-                          activeColor: AppTheme.emerald,
-                          contentPadding: EdgeInsets.zero,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(l10n.privacyConsent, style: const TextStyle(fontSize: 13)),
-                          onChanged: (v) => setState(() => _consentChecked = v ?? false),
                         ),
                       ],
                       if (_error != null) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: AppTheme.vermilion.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppTheme.vermilion.withValues(alpha: 0.3)),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppTheme.vermilion.withValues(alpha: 0.28)),
                           ),
                           child: Text(
                             _error!,
-                            style: const TextStyle(color: AppTheme.vermilion, fontWeight: FontWeight.w700, fontSize: 13),
+                            style: const TextStyle(
+                              color: AppTheme.vermilion,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                            ),
                           ),
                         ),
                       ],
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.tangerine,
                           disabledBackgroundColor: AppTheme.tangerine.withValues(alpha: 0.7),
                           foregroundColor: AppTheme.pureWhite,
                           disabledForegroundColor: AppTheme.pureWhite,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
-                        onPressed: _submitting ? null : (_otpSent ? _verifyOtp : _sendOtp),
+                        onPressed: _submitting ? null : _submit,
                         child: _submitting
                             ? const SizedBox(
-                                height: 22,
-                                width: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2.5, color: AppTheme.pureWhite),
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: AppTheme.pureWhite,
+                                ),
                               )
-                            : Text(_otpSent ? l10n.verifyOtp : l10n.sendOtp),
+                            : Text(
+                                _isSignUp ? 'REGISTER & CONTINUE' : 'SIGN IN',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.9,
+                                ),
+                              ),
                       ),
-                      if (_otpSent)
-                        TextButton(
-                          style: TextButton.styleFrom(foregroundColor: AppTheme.emerald),
-                          onPressed: _submitting ? null : _sendOtp,
-                          child: Text(l10n.sendOtp),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        style: TextButton.styleFrom(foregroundColor: AppTheme.emerald),
+                        onPressed: _submitting ? null : _toggleMode,
+                        child: Text(
+                          _isSignUp
+                              ? 'Already have an account? Sign In'
+                              : 'New to Agrinex? Create Account',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                         ),
-                      const SizedBox(height: 6),
-                      TextButton.icon(
-                        style: TextButton.styleFrom(foregroundColor: AppTheme.walnutBrown),
-                        onPressed: () => setState(() => _showServerSettings = !_showServerSettings),
-                        icon: const Icon(Icons.settings_ethernet, size: 16),
-                        label: const Text('Server Connection', style: TextStyle(fontSize: 12)),
                       ),
-                      if (_showServerSettings) ...[
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: _serverCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Backend API URL',
-                            hintText: 'http://192.168.1.42:8000/api',
-                          ),
-                          onChanged: (v) => context.read<ApiClient>().setBaseUrl(v),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            ActionChip(
-                              label: const Text('USB (127.0.0.1)'),
-                              onPressed: () {
-                                const url = 'http://127.0.0.1:8000/api';
-                                _serverCtrl.text = url;
-                                context.read<ApiClient>().setBaseUrl(url);
-                              },
-                            ),
-                            ActionChip(
-                              label: const Text('Wi-Fi (192.168.1.42)'),
-                              onPressed: () {
-                                const url = 'http://192.168.1.42:8000/api';
-                                _serverCtrl.text = url;
-                                context.read<ApiClient>().setBaseUrl(url);
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
                     ],
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

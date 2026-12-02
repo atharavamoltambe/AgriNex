@@ -1,6 +1,7 @@
 class UserSession {
   const UserSession({
     required this.id,
+    this.email = '',
     required this.phone,
     required this.name,
     required this.role,
@@ -8,6 +9,7 @@ class UserSession {
   });
 
   final String id;
+  final String email;
   final String phone;
   final String name;
   final String role;
@@ -16,6 +18,7 @@ class UserSession {
   factory UserSession.fromJson(Map<String, dynamic> json) {
     return UserSession(
       id: (json['id'] ?? '').toString(),
+      email: (json['email'] ?? '').toString(),
       phone: (json['phone'] ?? '').toString(),
       name: (json['name'] ?? '').toString(),
       role: (json['role'] ?? 'farmer').toString(),
@@ -25,6 +28,7 @@ class UserSession {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'email': email,
         'phone': phone,
         'name': name,
         'role': role,

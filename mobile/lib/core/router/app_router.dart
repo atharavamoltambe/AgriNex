@@ -4,30 +4,53 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/auth_controller.dart';
 import '../../ui/features/auth/login_screen.dart';
+import '../../ui/features/auth/onboarding_screen.dart';
 import '../../ui/features/crops/crops_hub_screen.dart';
 import '../../ui/features/farm/farm_profile_screen.dart';
 import '../../ui/features/finance/finance_screen.dart';
 import '../../ui/features/irrigation/irrigation_screen.dart';
 import '../../ui/features/more/more_screen.dart';
+import '../../ui/features/splash/splash_screen.dart';
 import '../../ui/features/today/today_screen.dart';
 import '../../ui/features/weather/weather_alerts_screen.dart';
 
 GoRouter buildAppRouter(AuthController auth) {
   return GoRouter(
-    initialLocation: '/today',
+    initialLocation: '/splash',
     refreshListenable: auth,
     redirect: (context, state) {
-      if (auth.isLoading) return null;
+      final location = state.matchedLocation;
+      final atSplash = location == '/splash';
+      if (auth.isLoading) {
+        return atSplash ? null : '/splash';
+      }
       final loggedIn = auth.user != null;
-      final loggingIn = state.matchedLocation == '/login';
-      if (!loggedIn && !loggingIn) return '/login';
-      if (loggedIn && loggingIn) return '/today';
+      final loggingIn = location == '/login';
+      final atOnboarding = location == '/onboarding';
+
+      if (!loggedIn) {
+        return loggingIn ? null : '/login';
+      }
+      if (!auth.user!.isProfileComplete) {
+        return atOnboarding ? null : '/onboarding';
+      }
+      if (atSplash || loggingIn || atOnboarding) {
+        return '/today';
+      }
       return null;
     },
     routes: [
       GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

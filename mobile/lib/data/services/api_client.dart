@@ -37,7 +37,7 @@ class ApiClient {
     }
   }
 
-  static const Duration _timeout = Duration(seconds: 10);
+  static const Duration _timeout = Duration(seconds: 20);
 
   Uri _uri(String path, [Map<String, String>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
@@ -64,12 +64,12 @@ class ApiClient {
     } on TimeoutException {
       throw ApiException(
         408,
-        'Server timed out. Make sure the Agrinex backend is running on port 8000 and USB forwarding is active.',
+        'Connection timed out. Please check your internet connection and try again.',
       );
     } on SocketException {
       throw ApiException(
         0,
-        'Cannot reach backend server ($_baseUrl). Start the FastAPI server on port 8000 and check connection.',
+        'Unable to connect right now. Please check your internet connection and try again.',
       );
     } on http.ClientException catch (e) {
       throw ApiException(0, 'Network error: ${e.message}');

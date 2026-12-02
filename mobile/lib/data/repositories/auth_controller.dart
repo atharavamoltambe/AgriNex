@@ -25,33 +25,48 @@ class AuthController extends ChangeNotifier {
   String _localeCode = 'en';
   String get localeCode => _localeCode;
 
-  Future<void> initialize() async {
+  Future<void> initialize({
+    Duration minSplashDuration = const Duration(milliseconds: 1100),
+  }) async {
     _isLoading = true;
     notifyListeners();
     try {
-      final savedLocale = await _storage.getLocale();
-      if (savedLocale != null && savedLocale.isNotEmpty) {
-        _localeCode = savedLocale;
-      }
-      final token = await _storage.getAccessToken();
-      final userJson = await _storage.getUserJson();
-      if (token != null && token.isNotEmpty && userJson != null) {
-        _user = UserSession.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
-        try {
-          final fresh = await _api.get('/auth/me') as Map<String, dynamic>;
-          _user = UserSession.fromJson(fresh);
-          await _storage.saveSession(
-            accessToken: token,
-            refreshToken: await _storage.getRefreshToken() ?? '',
-            userJson: jsonEncode(_user!.toJson()),
-          );
-        } catch (_) {
-          // Offline mode: keep cached user session.
-        }
-      }
+      await Future.wait([
+        _loadLocalSession(),
+        if (minSplashDuration > Duration.zero) Future<void>.delayed(minSplashDuration),
+      ]);
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _loadLocalSession() async {
+    final savedLocale = await _storage.getLocale();
+    if (savedLocale != null && savedLocale.isNotEmpty) {
+      _localeCode = savedLocale;
+    }
+    final token = await _storage.getAccessToken();
+    final userJson = await _storage.getUserJson();
+    if (token != null && token.isNotEmpty && userJson != null) {
+      _user = UserSession.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
+      // Refresh user session in the background so offline timeouts never delay app launch.
+      _refreshSessionInBackground(token);
+    }
+  }
+
+  Future<void> _refreshSessionInBackground(String token) async {
+    try {
+      final fresh = await _api.get('/auth/me') as Map<String, dynamic>;
+      _user = UserSession.fromJson(fresh);
+      await _storage.saveSession(
+        accessToken: token,
+        refreshToken: await _storage.getRefreshToken() ?? '',
+        userJson: jsonEncode(_user!.toJson()),
+      );
+      notifyListeners();
+    } catch (_) {
+      // Offline mode: keep cached user session.
     }
   }
 
@@ -59,6 +74,69 @@ class AuthController extends ChangeNotifier {
     _localeCode = code;
     await _storage.saveLocale(code);
     notifyListeners();
+  }
+
+  Future<void> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final resp = await _api.post(
+      '/auth/login',
+      body: {'email': email.trim(), 'password': password},
+      withAuth: false,
+    ) as Map<String, dynamic>;
+
+    final accessToken = (resp['access_token'] ?? '').toString();
+    final refreshToken = (resp['refresh_token'] ?? '').toString();
+    await _storage.saveSession(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      userJson: '{}',
+    );
+
+    final me = await _api.get('/auth/me') as Map<String, dynamic>;
+    _user = UserSession.fromJson(me);
+    await _storage.saveSession(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      userJson: jsonEncode(_user!.toJson()),
+    );
+    notifyListeners();
+  }
+
+  Future<void> signUpWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    await _api.post(
+      '/auth/signup',
+      body: {'email': email.trim(), 'password': password},
+      withAuth: false,
+    );
+    await loginWithEmail(email: email, password: password);
+  }
+
+  Future<void> submitOnboarding(Map<String, dynamic> payload) async {
+    await _api.post('/onboarding', body: payload);
+    if (_user != null) {
+      final fullName = (payload['full_name'] as String?)?.trim();
+      _user = UserSession(
+        id: _user!.id,
+        email: _user!.email,
+        phone: _user!.phone,
+        name: (fullName != null && fullName.isNotEmpty) ? fullName : _user!.name,
+        role: _user!.role,
+        isProfileComplete: true,
+      );
+      final token = await _storage.getAccessToken() ?? '';
+      final refresh = await _storage.getRefreshToken() ?? '';
+      await _storage.saveSession(
+        accessToken: token,
+        refreshToken: refresh,
+        userJson: jsonEncode(_user!.toJson()),
+      );
+      notifyListeners();
+    }
   }
 
   Future<void> requestOtp(String phone) async {
@@ -90,6 +168,7 @@ class AuthController extends ChangeNotifier {
     if (_user == null) return;
     _user = UserSession(
       id: _user!.id,
+      email: _user!.email,
       phone: _user!.phone,
       name: _user!.name,
       role: _user!.role,
