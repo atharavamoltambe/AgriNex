@@ -2,7 +2,7 @@
 
 **Empowering farmers with intelligent crop advisory, smart irrigation, plant disease assistance, and accessible agricultural information.**
 
-AgriNex is a farmer-first agricultural platform designed to make agricultural information and decision-support tools more accessible. By combining a modern web interface, a Python-based backend, a managed PostgreSQL database, and AI-assisted recommendations, AgriNex aims to help farmers make more informed decisions about crop cultivation, irrigation, plant health, and agricultural resources.
+AgriNex is a farmer-first agricultural platform designed to make agricultural information and decision-support tools more accessible. By combining a modern web interface, an offline-first Flutter mobile app, a Python-based backend, a managed PostgreSQL database, and AI-assisted recommendations, AgriNex aims to help farmers make more informed decisions about crop cultivation, irrigation, plant health, and agricultural resources.
 
 The platform brings essential agricultural workflows into one place, with a focus on usability, practical recommendations, and reliable data management.
 
@@ -40,7 +40,7 @@ However, agricultural information and digital tools are often spread across diff
 
 **AgriNex aims to simplify these workflows through a unified agricultural platform.**
 
-The application combines a React web frontend with a FastAPI backend and Supabase for database and storage services. AI-assisted functionality supports agricultural recommendations, while deterministic backend logic provides a fallback for supported workflows when an external AI service is unavailable.
+The application combines a React web frontend and a Flutter mobile app with a FastAPI backend and Supabase for database and storage services. AI-assisted functionality supports agricultural recommendations, while deterministic backend logic provides a fallback for supported workflows when an external AI service is unavailable.
 
 ### Project Objectives
 
@@ -136,39 +136,50 @@ The backend uses FastAPI and a structured development workflow with database mig
 
 The backend can start without a Gemini API key and uses local deterministic explanations for supported recommendation and irrigation workflows. This reduces dependency on an external AI service for those fallback paths.
 
+### 📱 9. Offline-First Mobile App & Multilingual Support
+
+The Flutter mobile app (`mobile/`) provides an offline-first experience tailored for field use:
+
+- **Multilingual UI:** Supports English (`EN`), Hindi (`HI`), and Marathi (`MR`) via `flutter_localizations`.
+- **Offline Caching & Sync:** Uses local SQLite (`sqflite`) storage and connectivity checks to cache data and synchronize when back online.
+- **Voice Readout & Device Integration:** Includes text-to-speech (`flutter_tts`), camera/gallery access (`image_picker`), location services (`geolocator`), local notifications, and secure token storage (`flutter_secure_storage`).
+- **Mobile Modules:** Splash, login, onboarding, Today dashboard, Crops Hub, Smart Irrigation, Weather Alerts, Farm Profile, Finance, and More.
+
 ---
 
 ## 🛠️ Technology Stack
 
-AgriNex currently focuses on a web application and API backend.
+AgriNex spans a React web frontend, a Flutter mobile app, and a FastAPI backend.
 
 | Layer | Technology | Role |
 |---|---|---|
-| Frontend | React | Interactive web interface |
-| Language | TypeScript | Type-safe frontend development |
+| Web Frontend | React + TypeScript | Interactive web interface (`frontend/`) |
+| Mobile App | Flutter + Dart (`>= 3.4.0`) | Offline-first Android/iOS mobile app (`mobile/`) |
+| Mobile State & Routing | `provider`, `go_router` | State management and declarative navigation |
+| Mobile Storage & Sync | `sqflite`, `flutter_secure_storage`, `connectivity_plus` | Local SQLite cache, secure tokens, and offline sync |
+| Mobile Localization & Voice | `flutter_localizations`, `intl`, `flutter_tts` | EN / HI / MR translations and voice readout |
 | Backend | Python | Application logic and API implementation |
 | API Framework | FastAPI | HTTP endpoints and request handling |
 | Database | PostgreSQL via Supabase | Persistent relational data |
 | Database & Storage Services | Supabase | Database access and file storage |
 | AI Integration | Google Gemini API | Optional AI-assisted functionality |
 | API Contract | OpenAPI | API schema and documentation |
-| Testing | pytest | Backend automated tests |
-| Code Quality | Ruff | Python linting and code-quality checks |
+| Testing | `pytest`, `flutter test` | Backend and mobile automated tests |
+| Code Quality | Ruff, `flutter analyze` | Python linting and Flutter static analysis |
 | Database Versioning | SQL migrations | Reproducible database setup |
 | CI | GitHub Actions | Automated validation workflows |
-
-**Note:** This README intentionally excludes the Flutter mobile application. Frontend styling libraries and additional dependencies should be documented once confirmed from the current project files.
 
 ---
 
 ## 🏗️ System Architecture
 
-AgriNex follows a client-server architecture with a separate frontend, backend API, and managed data layer.
+AgriNex follows a client-server architecture with separate web and mobile clients, a backend API, and a managed data layer.
 
 ```mermaid
 flowchart TD
     U[Farmer / User]
-    FE[React + TypeScript Frontend]
+    FE[React + TypeScript Web App]
+    MOB[Flutter Mobile App + Local SQLite]
     API[FastAPI Backend]
     AUTH[Authentication and Access Control]
     LOGIC[Application and Recommendation Logic]
@@ -177,7 +188,9 @@ flowchart TD
     STORAGE[Private Supabase Storage]
 
     U --> FE
+    U --> MOB
     FE --> API
+    MOB --> API
     API --> AUTH
     AUTH --> LOGIC
     LOGIC <--> DB
@@ -186,15 +199,16 @@ flowchart TD
     AI --> LOGIC
     LOGIC --> API
     API --> FE
+    API --> MOB
 ```
 
 ### Architecture Responsibilities
 
-**Frontend**
-- Presents the application's user interface.
-- Collects user inputs and displays results.
-- Communicates with the backend through HTTP APIs.
-- Handles loading states, validation feedback, and API errors.
+**Web Frontend & Mobile App**
+- Present the application's user interface across browser (`frontend/`) and mobile (`mobile/`).
+- Collect user inputs and display results (with EN/HI/MR localization, voice readout, and local SQLite caching on mobile).
+- Communicate with the backend through HTTP APIs.
+- Handle loading states, validation feedback, offline states, and API errors.
 
 **Backend**
 - Receives and validates requests.
@@ -223,9 +237,9 @@ This section explains the intended end-to-end flow of AgriNex, from a farmer ope
 
 ### Step 1: User Opens the Application
 
-The farmer accesses the React web application.
+The farmer accesses the React web application or the Flutter mobile app.
 
-The frontend presents the available agricultural modules and collects the information required for the selected workflow.
+The client presents the available agricultural modules and collects the information required for the selected workflow.
 
 ### Step 2: User Selects a Feature
 
@@ -241,16 +255,16 @@ For example, a crop advisory request may include location, soil type, farm size,
 
 The frontend performs appropriate input validation before submitting the request.
 
-### Step 4: Frontend Sends an API Request
+### Step 4: Client Sends an API Request
 
-The frontend sends an HTTP request to the corresponding FastAPI endpoint.
+The web or mobile client sends an HTTP request to the corresponding FastAPI endpoint (or queues/reads cached data locally on mobile when offline).
 
 The request contains the necessary input data in the expected format.
 
 ```text
 Farmer Input
      ↓
-React Frontend
+React Web App / Flutter Mobile App
      ↓
 HTTP API Request
      ↓
@@ -418,6 +432,18 @@ AgriNex/
 │   ├── package.json
 │   └── .env.example
 │
+├── mobile/
+│   ├── lib/
+│   │   ├── core/          # App config and GoRouter navigation
+│   │   ├── data/          # API client, SQLite DB, offline sync, auth & TTS services
+│   │   ├── domain/        # Farm domain models
+│   │   ├── l10n/          # EN / HI / MR localization (.arb & generated)
+│   │   └── ui/            # Theme, shared widgets, and feature screens
+│   ├── test/
+│   ├── assets/images/
+│   ├── pubspec.yaml
+│   └── .env.example
+│
 ├── packages/
 │   ├── api-client/
 │   │   ├── openapi.json
@@ -437,7 +463,8 @@ AgriNex/
 ### Directory Responsibilities
 
 - `backend/` — FastAPI application, SQL migrations, environment configuration, and backend tests.
-- `frontend/` — Existing React and TypeScript web application.
+- `frontend/` — React and TypeScript web application.
+- `mobile/` — Flutter (Dart) offline-first mobile application with EN/HI/MR localization, local SQLite caching, voice readout, and feature screens (`splash`, `auth`, `today`, `crops`, `irrigation`, `weather`, `farm`, `finance`, `more`).
 - `packages/api-client/` — OpenAPI schema export and TypeScript client-generation utilities.
 - `packages/shared/` — Shared constants used across applicable packages.
 - `docs/` — Architecture and technical documentation.
@@ -447,7 +474,7 @@ AgriNex/
 
 ## ⚙️ Getting Started
 
-Follow these steps to run the current web application locally.
+Follow these steps to run the backend, web frontend, and mobile app locally.
 
 ### Prerequisites
 
@@ -455,6 +482,7 @@ Install the following:
 
 - Python with a version compatible with `backend/requirements-dev.txt`.
 - Node.js and npm compatible with the frontend dependencies.
+- Flutter SDK (`>= 3.4.0`) for running the mobile app (`mobile/`).
 - A Supabase account and project.
 - Git.
 
@@ -529,14 +557,30 @@ Configure the frontend environment variables according to `frontend/.env.example
 
 Open the local URL printed by the frontend development server.
 
-### 6. Verify the Application
+### 6. Configure and Run the Mobile App (`mobile/`)
+
+Open a separate terminal at the repository root (with an Android emulator, iOS simulator, or physical device connected).
+
+```powershell
+cd mobile
+
+Copy-Item .env.example .env.dev
+
+flutter pub get
+flutter gen-l10n
+flutter run --dart-define-from-file=.env.dev
+```
+
+Update `API_BASE_URL` in `mobile/.env.dev` if needed (`http://10.0.2.2:8000/api` is preconfigured for the Android emulator pointing to your local backend).
+
+### 7. Verify the Application
 
 Confirm that:
 
 - The backend starts without configuration errors.
 - The API documentation is accessible.
-- The frontend starts successfully.
-- The frontend can reach the backend.
+- The web frontend and/or Flutter mobile app start successfully.
+- The clients can reach the backend.
 - Required Supabase resources are configured.
 - The selected feature workflows return the expected responses.
 
@@ -572,6 +616,16 @@ The exact variables required at runtime depend on the backend's configuration an
 Refer to `frontend/.env.example` for the exact variable names expected by the React application.
 
 Only expose values intended for browser use. Backend secrets must remain server-side.
+
+### Mobile Environment
+
+Configure `mobile/.env.dev` from `mobile/.env.example` and pass it via `--dart-define-from-file=.env.dev`:
+
+| Variable | Purpose | Example |
+|---|---|---|
+| `API_BASE_URL` | Backend API base URL | `http://10.0.2.2:8000/api` |
+| `APP_ENV` | Application environment | `dev` |
+| `SENTRY_DSN` | Optional Sentry error-reporting DSN | *(empty)* |
 
 ---
 
@@ -638,6 +692,15 @@ npm run build
 ```
 
 Use the scripts defined in `frontend/package.json` for any additional linting or type-checking commands.
+
+### Analyze and Test the Mobile App
+
+From the `mobile/` directory:
+
+```powershell
+flutter analyze
+flutter test
+```
 
 ### Continuous Integration
 
@@ -711,7 +774,7 @@ Before publishing the project, choose an appropriate open-source license and add
 
 ## 🌿 AgriNex — Technology with a Purpose
 
-AgriNex brings agricultural workflows together through a modern web platform, structured backend services, managed data storage, and optional AI-assisted functionality.
+AgriNex brings agricultural workflows together through web and mobile applications, structured backend services, managed data storage, and optional AI-assisted functionality.
 
 **Our vision is to make useful agricultural technology more accessible, practical, and farmer-centric.**
 
